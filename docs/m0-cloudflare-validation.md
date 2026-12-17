@@ -83,7 +83,7 @@ pnpm exec opennextjs-cloudflare deploy
 
 ## 5. 遗留事项（进入 M1 前处理）
 
-1. `app/m0-test/` 与 `components/m0-one-ip/` 是验证用临时文件，**M1 合并前删除**（或由用户决定保留）。
+1. `app/m0-test/` 与 `components/m0-one-ip/` 是验证用临时文件，**已在 M1 开始时删除**（验证结论保留在本文档中）。
 2. `wrangler.jsonc` 的 Worker 名 `go-nav-m0` 为测试名，正式部署前改为正式名称。
 3. R2 增量缓存暂未启用（避免 M0 创建额外云资源）；如需 ISR/缓存，M1 按 OpenNext 文档补 `NEXT_INC_CACHE_R2_BUCKET`。
 4. `public/robots.txt` 尚未创建，属 M1 SEO 任务。
