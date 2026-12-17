@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getNav, getWebsiteData } from "@/lib/config";
+import { getSiteUrl } from "@/lib/site-url";
 import {
 	collectSiteDetailEntries,
 	findSiteDetailEntryBySlug,
@@ -34,6 +36,46 @@ export function generateStaticParams() {
 	return entries.map((item) => ({
 		slug: item.slug,
 	}));
+}
+
+export async function generateMetadata(
+	props: SiteDetailRouteProps,
+): Promise<Metadata> {
+	const { slug } = await props.params;
+	const nav = getNav();
+	const base = {
+		title: nav.title,
+		description: nav.description,
+	};
+	if (isHtmlDeployment || slug === STATIC_PLACEHOLDER_SLUG) {
+		return base;
+	}
+
+	const entries = collectSiteDetailEntries(getWebsiteData().categories);
+	const matched = findSiteDetailEntryBySlug(entries, slug);
+	if (!matched || nav.layout?.enableSiteDetailPage !== true) {
+		return base;
+	}
+
+	const siteUrl = getSiteUrl();
+	const title = matched.site.title
+		? `${matched.site.title} - ${nav.title}`
+		: nav.title;
+	const description = matched.site.description || nav.description;
+
+	return {
+		title,
+		description,
+		alternates: { canonical: matched.path },
+		openGraph: {
+			type: "website",
+			locale: "zh_CN",
+			url: `${siteUrl}${matched.path}`,
+			siteName: nav.title,
+			title,
+			description,
+		},
+	};
 }
 
 export default async function SiteDetailRoute(props: SiteDetailRouteProps) {

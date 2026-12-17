@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { getNav } from "@/lib/config";
+import { getSiteUrl } from "@/lib/site-url";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AppToastProvider } from "@/components/app-toast-provider";
 import { FocusRingGuard } from "@/components/focus-ring-guard";
@@ -28,12 +29,31 @@ export function generateMetadata(): Metadata {
 		other.copyright = nav.copyright;
 	}
 
+	const siteUrl = getSiteUrl();
+
 	return {
+		metadataBase: new URL(siteUrl),
 		title: nav.title,
 		description: nav.description,
 		keywords: nav.keywords,
 		authors: nav.author ? [{ name: nav.author }] : undefined,
 		icons: nav.favicon ? { icon: nav.favicon } : undefined,
+		manifest: "/manifest.webmanifest",
+		alternates: { canonical: "/" },
+		openGraph: {
+			type: "website",
+			locale: "zh_CN",
+			url: siteUrl,
+			siteName: nav.title,
+			title: nav.title,
+			description: nav.description,
+			images: nav.logo ? [{ url: nav.logo }] : undefined,
+		},
+		twitter: {
+			card: "summary",
+			title: nav.title,
+			description: nav.description,
+		},
 		robots:
 			nav.accessProtection?.enabled === true
 				? { index: false, follow: false }

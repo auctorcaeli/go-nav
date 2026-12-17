@@ -1,0 +1,24 @@
+{
+  "name": "Go Nav · 导航工具站",
+  "short_name": "Go Nav",
+  "description": "简洁高效的网址导航站，集成在线工具、AI 导航与 IP 检测。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#18181b",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/images/logo.png",
+      "sizes": "834x834",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64",
+      "type": "image/x-icon"
+    }
+  ]
+}
