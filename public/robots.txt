@@ -29,4 +29,4 @@ Disallow: /
 User-agent: Google-Extended
 Disallow: /
 
-Sitemap: https://go-nav-m0.go-nav.workers.dev/sitemap.xml
+Sitemap: https://8888032.xyz/sitemap.xml

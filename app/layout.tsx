@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { getNav } from "@/lib/config";
 import { getSiteUrl } from "@/lib/site-url";
+import { AdSenseScript } from "@/components/adsense-script";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AppToastProvider } from "@/components/app-toast-provider";
 import { FocusRingGuard } from "@/components/focus-ring-guard";
@@ -112,7 +113,8 @@ export default function RootLayout({
 								<ThemeProvider mode={themeMode}>
 										<FocusRingGuard />
 										<PageNavigationProvider>{children}</PageNavigationProvider>
-										<AppToastProvider />
+										<AdSenseScript />
+								<AppToastProvider />
 								</ThemeProvider>
 						</body>
 		</html>

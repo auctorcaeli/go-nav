@@ -4,6 +4,9 @@
 	"name": "go-nav-m0",
 	"compatibility_date": "2026-12-10",
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"vars": {
+		"NEXT_PUBLIC_SITE_URL": "https://8888032.xyz"
+	},
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
