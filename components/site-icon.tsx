@@ -1,4 +1,6 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { useEffect, useState, type CSSProperties } from "react";
 import { getIconImageSrc } from "@/lib/icon";
 import type { LayoutConfig, NavSite } from "@/types";
 
@@ -63,6 +65,23 @@ export function resolveSiteBackgroundColor(
 		: bgColor!.trim();
 }
 
+/**
+ * 图标加载失败后的第二级回退：按图标域名请求高清 Favicon。
+ * 仍失败时由组件回退到标题首字母（第三级）。
+ */
+function buildFaviconFallback(src: string): string | null {
+	try {
+		const base =
+			typeof window !== "undefined" ? window.location.origin : "https://example.com";
+		const url = new URL(src, base);
+		if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+		if (!url.hostname) return null;
+		return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(url.hostname)}&sz=128`;
+	} catch {
+		return null;
+	}
+}
+
 function scalePx(value: string | undefined, scale: number) {
 	const px = toPx(value);
 	const match = px?.match(/^(-?\d+(?:\.\d+)?)px$/);
@@ -125,6 +144,28 @@ export function SiteIcon({
 	showDefaultBackgroundColor?: boolean;
 }) {
 	const iconSrc = getIconImageSrc(site.icon);
+	// 三级回退：原始图标 → 高清 Favicon → 标题首字母
+	const [resolvedSrc, setResolvedSrc] = useState<string | null>(iconSrc);
+	const [stage, setStage] = useState<0 | 1 | 2>(0);
+
+	useEffect(() => {
+		setResolvedSrc(iconSrc);
+		setStage(0);
+	}, [iconSrc]);
+
+	const handleImageError = () => {
+		if (stage === 0 && iconSrc) {
+			const fallback = buildFaviconFallback(iconSrc);
+			if (fallback && fallback !== resolvedSrc) {
+				setResolvedSrc(fallback);
+				setStage(1);
+				return;
+			}
+		}
+		setResolvedSrc(null);
+		setStage(2);
+	};
+
 	const style = resolveSiteIconStyle({
 		site,
 		layout,
@@ -132,27 +173,29 @@ export function SiteIcon({
 		showDefaultBackgroundColor,
 	});
 
+	const showImage = Boolean(site.icon) && Boolean(resolvedSrc);
+	const showRawText = Boolean(site.icon) && !iconSrc;
+
 	return (
 		<span
 			aria-hidden
 			className={`flex shrink-0 items-center justify-center overflow-hidden text-center leading-none ${className}`.trim()}
 			style={style}
 		>
-			{site.icon ? (
-				iconSrc ? (
-					// eslint-disable-next-line @next/next/no-img-element
-					<img
-						alt=""
-						src={iconSrc}
-						width={size}
-						height={size}
-						className={`h-full w-full object-contain ${imageClassName}`.trim()}
-						loading={loading}
-						decoding="async"
-					/>
-				) : (
-					<span className={textClassName}>{site.icon}</span>
-				)
+			{showImage ? (
+				// eslint-disable-next-line @next/next/no-img-element
+				<img
+					alt=""
+					src={resolvedSrc as string}
+					width={size}
+					height={size}
+					className={`h-full w-full object-contain ${imageClassName}`.trim()}
+					loading={loading}
+					decoding="async"
+					onError={handleImageError}
+				/>
+			) : showRawText ? (
+				<span className={textClassName}>{site.icon}</span>
 			) : (
 				<span className={`font-semibold text-muted ${initialClassName}`.trim()}>
 					{site.title.charAt(0)}

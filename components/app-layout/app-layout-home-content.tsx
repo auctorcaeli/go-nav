@@ -3,6 +3,7 @@
 import type { AdConfig, LayoutConfig } from "@/types";
 import { AdBanner } from "../ad-banner";
 import { CategorySection } from "../category-section";
+import { Favorites } from "../favorites";
 import { RecentVisits } from "../recent-visits";
 import { PageEmptyState } from "../ui/empty-state-blocks";
 import type { AppLayoutViewModel } from "./app-layout.types";
@@ -71,6 +72,8 @@ export function AppLayoutHomeContent({
 	return (
 		<>
 			{homeAds}
+			<Favorites cards={cardGrid} layout={layout} />
+
 			{showRecentVisits ? (
 				<RecentVisits
 					maxItems={recentVisitsMax}

@@ -1,5 +1,6 @@
 "use client";
 
+import { FavoriteButton } from "../favorite-button";
 import { SiteIcon } from "../site-icon";
 import {
 	CARD_TRANSITION_CLASS,
@@ -21,12 +22,13 @@ export function CompactSiteCard({
 	navigation,
 }: SiteCardVisualProps) {
 	return (
-		<SiteCardLinkShell
-			ariaLabel={site.title}
-			className={COMPACT_CARD_HIT_AREA_CLASS}
-			navigation={navigation}
-		>
-			<div className={COMPACT_CARD_CLASS}>
+		<div className="group relative h-full">
+			<SiteCardLinkShell
+				ariaLabel={site.title}
+				className={COMPACT_CARD_HIT_AREA_CLASS}
+				navigation={navigation}
+			>
+				<div className={COMPACT_CARD_CLASS}>
 				<SiteIcon
 					site={site}
 					layout={layout}
@@ -39,8 +41,13 @@ export function CompactSiteCard({
 					<div className="mt-0.5 truncate text-xs text-muted">
 						{site.description}
 					</div>
+					</div>
 				</div>
-			</div>
-		</SiteCardLinkShell>
+			</SiteCardLinkShell>
+			<FavoriteButton
+				site={site}
+				className="absolute right-1.5 top-1.5"
+			/>
+		</div>
 	);
 }

@@ -5,6 +5,7 @@ import {
 	FOCUS_RING_CLASS,
 	PREVIEW_CARD_SURFACE_CLASS,
 } from "../ui/ui.constants";
+import { FavoriteButton } from "../favorite-button";
 import { SiteCardLinkShell } from "./site-card-link-shell";
 import type { SiteCardVisualProps } from "./site-card.types";
 
@@ -18,11 +19,12 @@ export function PreviewSiteCard({
 	navigation,
 }: SiteCardVisualProps) {
 	return (
-		<SiteCardLinkShell
-			ariaLabel={site.title}
-			className={PREVIEW_CARD_HIT_AREA_CLASS}
-			navigation={navigation}
-		>
+		<div className="group relative h-full">
+			<SiteCardLinkShell
+				ariaLabel={site.title}
+				className={PREVIEW_CARD_HIT_AREA_CLASS}
+				navigation={navigation}
+			>
 			<div className={PREVIEW_CARD_CLASS}>
 				<div className="relative z-10 p-3">
 					<div className="truncate line-clamp-1 font-semibold tracking-[-0.02em] text-zinc-950 dark:text-zinc-50">
@@ -57,7 +59,12 @@ export function PreviewSiteCard({
 						) : null}
 					</div>
 				</div>
-			</div>
-		</SiteCardLinkShell>
+				</div>
+			</SiteCardLinkShell>
+			<FavoriteButton
+				site={site}
+				className="absolute right-2 top-2"
+			/>
+		</div>
 	);
 }

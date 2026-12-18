@@ -4,6 +4,7 @@ import path from "node:path";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import type { NavConfig, WebsiteData } from "@/types";
 import { DEFAULT_ENGINE_SELECTOR_WIDTH } from "@/lib/search-config";
+import { BUNDLED_NAV, BUNDLED_WEBSITE } from "./bundled-data";
 import {
     getStructuredFileFormat,
     listStructuredDataFileCandidates,
@@ -226,7 +227,7 @@ export function stringifyStructuredContent(
 export function readWebsiteData(): WebsiteData {
 	return readJsonOr<WebsiteData>(
 		resolveWebsiteFilePathForRead(),
-		DEFAULT_WEBSITE,
+		BUNDLED_WEBSITE,
 	);
 }
 
@@ -237,7 +238,7 @@ export function writeWebsiteData(v: WebsiteData) {
 }
 
 export function readNav(): NavConfig {
-	return readJsonOr<NavConfig>(resolveNavFilePathForRead(), DEFAULT_NAV);
+	return readJsonOr<NavConfig>(resolveNavFilePathForRead(), BUNDLED_NAV);
 }
 
 export function writeNav(v: NavConfig) {
