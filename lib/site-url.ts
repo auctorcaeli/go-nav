@@ -3,7 +3,7 @@
  * 优先级：NEXT_PUBLIC_SITE_URL > SITE_URL > Cloudflare 测试地址。
  * 正式域名确定后只需配置环境变量，无需改代码。
  */
-const FALLBACK_SITE_URL = "https://8888032.xyz";
+const FALLBACK_SITE_URL = "https://8888023.xyz";
 
 export function getSiteUrl(): string {
 	const raw =

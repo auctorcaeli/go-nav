@@ -29,4 +29,4 @@ Disallow: /
 User-agent: Google-Extended
 Disallow: /
 
-Sitemap: https://8888032.xyz/sitemap.xml
+Sitemap: https://8888023.xyz/sitemap.xml
