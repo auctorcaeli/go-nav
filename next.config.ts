@@ -22,6 +22,17 @@ const pageExtensions = isHtml
 		? basePageExtensions
 		: [...basePageExtensions, "server.ts", "server.tsx"];
 
+// 主域名 host（用于 www → 主域名 301 跳转）
+const SITE_HOST = (() => {
+	try {
+		return new URL(
+			process.env.NEXT_PUBLIC_SITE_URL || "https://8888023.xyz",
+		).hostname;
+	} catch {
+		return "8888023.xyz";
+	}
+})();
+
 const nextConfig: NextConfig = {
 	distDir: process.env.NEXT_DIST_DIR || ".next",
 	// export 模式生成纯静态文件；html 模式直接输出到可分发的 web/。
@@ -35,6 +46,13 @@ const nextConfig: NextConfig = {
 	...(!isExport
 		? {
 				redirects: async () => [
+					// www 子域统一 301 到主域名，避免重复内容
+					{
+						source: "/:path*",
+						has: [{ type: "host", value: `www.${SITE_HOST}` }],
+						destination: `https://${SITE_HOST}/:path*`,
+						permanent: true,
+					},
 					{
 						source: "/admin/",
 						destination: "/admin/categories/",
