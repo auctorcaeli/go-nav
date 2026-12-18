@@ -3,6 +3,7 @@ import "./globals.css";
 import { getNav } from "@/lib/config";
 import { getSiteUrl } from "@/lib/site-url";
 import { AdSenseScript } from "@/components/adsense-script";
+import { CommandPalette } from "@/components/command-palette";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AppToastProvider } from "@/components/app-toast-provider";
 import { FocusRingGuard } from "@/components/focus-ring-guard";
@@ -114,6 +115,7 @@ export default function RootLayout({
 										<FocusRingGuard />
 										<PageNavigationProvider>{children}</PageNavigationProvider>
 										<AdSenseScript />
+								<CommandPalette />
 								<AppToastProvider />
 								</ThemeProvider>
 						</body>
