@@ -4,6 +4,12 @@
 	"name": "go-nav-m0",
 	"compatibility_date": "2026-12-10",
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"routes": [
+		{
+			"pattern": "8888023.xyz",
+			"custom_domain": true
+		}
+	],
 	"vars": {
 		"NEXT_PUBLIC_SITE_URL": "https://8888023.xyz"
 	},
