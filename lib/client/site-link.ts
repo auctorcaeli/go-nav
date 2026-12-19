@@ -268,8 +268,14 @@ export async function openSiteWithPreference(
 	const publicUrl = sanitizeUrl(site.url);
 	if (!publicUrl) return;
 
-	const target =
-		options?.forceNewTab || layout?.linkTarget !== "current" ? "new" : "current";
+	const isInternalPath = publicUrl.startsWith("/") && !publicUrl.startsWith("//");
+	const target = options?.forceNewTab
+		? "new"
+		: isInternalPath
+			? "current"
+			: layout?.linkTarget !== "current"
+				? "new"
+				: "current";
 	const syncUrl = resolvePreferredSiteUrlSync(site, layout);
 	if (syncUrl) {
 		if (target === "current") {

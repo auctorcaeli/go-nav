@@ -11,6 +11,32 @@
           "name": "常用入口",
           "sites": [
             {
+              "id": "online-tools",
+              "title": "在线工具箱",
+              "description": "12 款本地与云端工具：数据转换、编码哈希、二维码、网络诊断、文本共享与 Mock API",
+              "url": "/tools/",
+              "icon": "工",
+              "bgColor": "rgba(14, 165, 233, 0.12)",
+              "iconPadding": "6",
+              "tags": [
+                "工具",
+                "开发"
+              ]
+            },
+            {
+              "id": "ip-detection",
+              "title": "IP 检测",
+              "description": "出口 IP、归属质量、浏览器指纹、WebRTC 泄露与近似风险判断",
+              "url": "/tools/ip/",
+              "icon": "IP",
+              "bgColor": "rgba(16, 185, 129, 0.12)",
+              "iconPadding": "6",
+              "tags": [
+                "IP",
+                "隐私"
+              ]
+            },
+            {
               "title": "雨云服务器",
               "description": "高性价比，稳定高效，便捷好用！",
               "url": "https://www.rainyun.com/gotab_",
@@ -143,6 +169,25 @@
       "icon": "🤖",
       "description": "聚合主流 AI 助手、搜索与创作工具，覆盖中文办公、学习和内容生成场景",
       "children": [
+        {
+          "id": "ai-directory",
+          "name": "工具大全",
+          "sites": [
+            {
+              "id": "ai-tools-directory",
+              "title": "AI 工具大全",
+              "description": "7,628 款 AI 工具，按 12 个真实工作场景筛选，支持搜索与分类过滤",
+              "url": "/ai/",
+              "icon": "AI",
+              "bgColor": "rgba(139, 92, 246, 0.12)",
+              "iconPadding": "6",
+              "tags": [
+                "AI",
+                "场景筛选"
+              ]
+            }
+          ]
+        },
         {
           "id": "ai-cn",
           "name": "国产 AI",
