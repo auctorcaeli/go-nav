@@ -5,8 +5,10 @@ import { FiRefreshCw } from "react-icons/fi";
 import {
 	BUTTON_CLASS,
 	CARD_CLASS,
+	GHOST_BUTTON_CLASS,
 } from "@/components/tools/tool-ui";
 import type { IpGeoSource } from "@/lib/ip/types";
+import { downloadJsonReport } from "@/lib/ip/report";
 
 type ObservationState = "ok" | "error" | "unavailable";
 
@@ -203,6 +205,26 @@ export function EgressComparison() {
 					/>
 					{loading ? "检测中…" : "重新检测"}
 				</button>
+				{observations.length > 0 ? (
+					<button
+						type="button"
+						className={GHOST_BUTTON_CLASS}
+						onClick={() =>
+							downloadJsonReport(
+								`gonav-egress-report-${new Date().toISOString().slice(0, 10)}.json`,
+								{
+									reportType: "egress-comparison",
+									generatedAt: new Date().toISOString(),
+									checkedAt,
+									summary,
+									observations,
+								},
+							)
+						}
+					>
+						导出报告
+					</button>
+				) : null}
 			</div>
 
 			<div className="grid gap-3 md:grid-cols-3">

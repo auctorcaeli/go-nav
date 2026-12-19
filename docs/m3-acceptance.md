@@ -17,21 +17,23 @@
 | IP 风控边界 | 通过 | 明确标为近似判断；未配置 AbuseIPDB/GreyNoise/IP2Location Key 时不伪造信誉分 |
 | DNS 泄露能力边界 | 通过 | 页面自动检测 WebRTC；缺少权威 DNS 日志域时明确显示「未检测」 |
 | 广告位与开关 | 通过 | go-nav 原生广告位与 `showAds` 逻辑保留 |
-| AdSense 实际接入 | 阻塞 | 代码已预留 `NEXT_PUBLIC_ADSENSE_CLIENT`；仍需 Publisher ID 才能启用并验证 |
+| AdSense 实际接入 | 延后 | 用户确认暂缓；代码已预留 `NEXT_PUBLIC_ADSENSE_CLIENT`，等申请到 Publisher ID 后再启用 |
 | 搜索引擎访问 | 通过 | Googlebot、Bingbot 访问首页、工具箱、AI、IP 入口均为 200 |
 | sitemap / robots / 元信息 | 通过 | 全站 sitemap、Content-Signal、canonical、OG 与 JSON-LD 已上线 |
 | D1 点击统计 | 通过 | 生产 D1 已写入点击，后台统计 API 与看板可读 |
 | KV 缓存与持久化 | 通过 | 搜索、IP 查询、后台配置、上传图片均使用 KV；线上缓存键已验证 |
 | 后台在线保存 | 通过 | 配置与水合后前台读取已验证；上传 SVG 可写入并原样读回 |
+| A3 工具参数记忆与分享链接 | 通过 | 本地记忆刷新恢复、分享链接参数恢复、清除记忆、敏感工具默认关闭均已实测 |
+| A6 IP 报告导出 | 通过 | 出口、指纹、WebRTC、IP 质量、IP 信誉 5 页均可下载 JSON；质量/信誉支持 Markdown |
 | GitHub 仓库公开 | 通过 | `auctorcaeli/go-nav` 为 PUBLIC，`main` 与交付分支已同步 |
 | AGPL-3.0 合规 | 通过 | 根 `LICENSE` 为 AGPL-3.0-only；保留 go-nav、FlareTools、ai-nav-hub 的 MIT 原文；来源与修改日期见 `THIRD_PARTY_NOTICES.md` |
 | Cloudflare AI 爬虫策略核对 | 通过 | `ai_search`、`ai_user`、`ai_agents` 均为 `disabled`（不拦截）；`ai_training=disallow`；Googlebot/Bingbot 实测 200 |
 
-## 剩余外部操作
+## 延后事项
 
 ### 1. AdSense
 
-需要提供 Google AdSense Publisher ID（`ca-pub-...`）。提供后：
+用户已确认 AdSense 暂缓到申请 Publisher ID 后再做。后续提供 `ca-pub-...` 后：
 
 1. 配置 `NEXT_PUBLIC_ADSENSE_CLIENT`；
 2. 重新构建并部署；

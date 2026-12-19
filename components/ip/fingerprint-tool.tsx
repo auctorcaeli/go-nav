@@ -5,7 +5,9 @@ import { FiRefreshCw } from "react-icons/fi";
 import {
 	BUTTON_CLASS,
 	CARD_CLASS,
+	GHOST_BUTTON_CLASS,
 } from "@/components/tools/tool-ui";
+import { downloadJsonReport } from "@/lib/ip/report";
 
 interface FingerprintSignal {
 	label: string;
@@ -210,6 +212,24 @@ export function FingerprintTool() {
 								className={loading ? "animate-spin motion-reduce:animate-none" : ""}
 							/>
 							重新检测
+						</button>
+						<button
+							type="button"
+							className={GHOST_BUTTON_CLASS}
+							disabled={!digest}
+							onClick={() =>
+								downloadJsonReport(
+									`gonav-browser-fingerprint-${new Date().toISOString().slice(0, 10)}.json`,
+									{
+										reportType: "browser-fingerprint",
+										generatedAt: new Date().toISOString(),
+										digest,
+										signals,
+									},
+								)
+							}
+						>
+							导出 JSON
 						</button>
 					</div>
 				</div>

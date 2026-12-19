@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { ToolMeta } from "@/lib/tools/registry";
+import { ToolMemory } from "./tool-memory";
 
 /** 单个工具页的外壳：返回工具箱 + 标题描述 + 内容 */
 export function ToolShell({ tool, children }: { tool: ToolMeta; children: ReactNode }) {
@@ -24,7 +25,7 @@ export function ToolShell({ tool, children }: { tool: ToolMeta; children: ReactN
 				</p>
 			</header>
 
-			{children}
+			<ToolMemory tool={tool.name}>{children}</ToolMemory>
 
 			<p className="text-xs text-zinc-500 dark:text-zinc-400">
 				{tool.local

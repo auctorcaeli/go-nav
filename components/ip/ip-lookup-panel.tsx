@@ -14,6 +14,11 @@ import type {
 	IpQualitySummary,
 	IpReputationResponse,
 } from "@/lib/ip/types";
+import {
+	buildIpMarkdownReport,
+	downloadJsonReport,
+	downloadTextFile,
+} from "@/lib/ip/report";
 
 interface LookupResponse {
 	lookup: IpLookupDetails;
@@ -452,6 +457,48 @@ export function IpLookupPanel({
 						{reputation.limitation}
 					</div>
 				</>
+			) : null}
+
+			{lookup && result ? (
+				<section className={`${CARD_CLASS} flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`}>
+					<div>
+						<h2 className="text-sm font-semibold">报告导出</h2>
+						<p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+							导出当前公开数据、完整度与近似判断，报告不会回传服务器。
+						</p>
+					</div>
+					<div className="flex flex-wrap gap-2">
+						<button
+							type="button"
+							className={GHOST_BUTTON_CLASS}
+							onClick={() =>
+								downloadJsonReport(
+									`gonav-${reputation ? "ip-reputation" : "ip-quality"}-${lookup.ip.replace(/[^a-zA-Z0-9]/g, "-")}.json`,
+									{
+										reportType: reputation ? "ip-reputation" : "ip-quality",
+										generatedAt: new Date().toISOString(),
+										...result.data,
+									},
+								)
+							}
+						>
+							导出 JSON
+						</button>
+						<button
+							type="button"
+							className={GHOST_BUTTON_CLASS}
+							onClick={() =>
+								downloadTextFile(
+									`gonav-${reputation ? "ip-reputation" : "ip-quality"}-${lookup.ip.replace(/[^a-zA-Z0-9]/g, "-")}.md`,
+									buildIpMarkdownReport({ lookup, quality, reputation }),
+									"text/markdown;charset=utf-8",
+								)
+							}
+						>
+							导出 Markdown
+						</button>
+					</div>
+				</section>
 			) : null}
 		</div>
 	);

@@ -7,6 +7,7 @@ import {
 	CARD_CLASS,
 } from "@/components/tools/tool-ui";
 import { classifyIp } from "@/lib/ip/address";
+import { downloadJsonReport } from "@/lib/ip/report";
 
 interface IceCandidateResult {
 	address: string;
@@ -189,13 +190,34 @@ export function LeakTool() {
 			{result ? (
 				<>
 					<section className={CARD_CLASS}>
-						<p className="text-xs text-zinc-500 dark:text-zinc-400">检测结论</p>
-						<p className="mt-2 text-sm font-medium leading-6">
-							{result.conclusion}
-						</p>
-						<p className="mt-2 text-[11px] text-zinc-500 dark:text-zinc-400">
-							本站边缘 IP：{result.edgeIp || result.edgeUnavailableReason || "不可用"}
-						</p>
+						<div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+							<div>
+								<p className="text-xs text-zinc-500 dark:text-zinc-400">检测结论</p>
+								<p className="mt-2 text-sm font-medium leading-6">
+									{result.conclusion}
+								</p>
+								<p className="mt-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+									本站边缘 IP：{result.edgeIp || result.edgeUnavailableReason || "不可用"}
+								</p>
+							</div>
+							<button
+								type="button"
+								className={BUTTON_CLASS}
+								onClick={() =>
+									downloadJsonReport(
+										`gonav-webrtc-report-${new Date().toISOString().slice(0, 10)}.json`,
+										{
+											reportType: "webrtc-leak",
+											generatedAt: new Date().toISOString(),
+											...result,
+											dnsLeakTest: "not-tested-missing-authoritative-dns-domain",
+										},
+									)
+								}
+							>
+								导出 JSON
+							</button>
+						</div>
 					</section>
 
 					<section className={CARD_CLASS}>
