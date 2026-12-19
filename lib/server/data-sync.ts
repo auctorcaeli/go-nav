@@ -288,9 +288,13 @@ function getUploadEntriesForSync(): SyncUploadFile[] {
 	return uploads;
 }
 
-function collectGitHubSyncFiles(baseDir: string): SyncFileEntry[] {
-	const websiteData = readWebsiteData();
-	const nav = readNav();
+async function collectGitHubSyncFiles(
+	baseDir: string,
+): Promise<SyncFileEntry[]> {
+	const [websiteData, nav] = await Promise.all([
+		readWebsiteData(),
+		readNav(),
+	]);
 	const files: SyncFileEntry[] = [
 		collectStructuredSyncEntry(baseDir, "website", websiteData),
 		collectStructuredSyncEntry(baseDir, "nav", nav),
@@ -477,7 +481,7 @@ export async function runDataSync(
 			}
 		} else if (action === "push") {
 			await logProgress("info", "正在打包本地备份数据...");
-			const zip = createDataBackupZip();
+			const zip = await createDataBackupZip();
 			await logProgress("info", `备份打包完成，大小 ${formatBytes(zip.length)}。`);
 			const remote = await pushToWebDav(config.webdav, zip);
 			result = {
@@ -493,7 +497,7 @@ export async function runDataSync(
 			await logProgress("info", "正在拉取远端 WebDAV 备份...");
 			const { remote, zip } = await pullFromWebDav(config.webdav, options.target);
 			await logProgress("info", `拉取完成，大小 ${formatBytes(zip.length)}。`);
-			const restored = restoreDataBackupZip(zip);
+			const restored = await restoreDataBackupZip(zip);
 			result = {
 				ok: true,
 				provider,
@@ -857,7 +861,7 @@ async function pushToGitHub(
 		`目标仓库 ${parts.owner}/${parts.repo}，分支 ${config.branch}，目录 ${baseDir}`,
 	);
 	const remote = `github:${parts.owner}/${parts.repo}@${config.branch}:${baseDir}/(website.yaml,website.json,nav.yaml,nav.json,uploads/*)`;
-	const files = collectGitHubSyncFiles(baseDir);
+	const files = await collectGitHubSyncFiles(baseDir);
 	if (files.length === 0) {
 		throw new Error("没有可同步到 GitHub 的数据文件");
 	}
@@ -1066,8 +1070,8 @@ async function pullFromGitHub(
 		throw new Error(`GitHub 的 ${path.basename(navFile.path)} 解析失败`);
 	}
 
-	writeWebsiteData(websiteData);
-	writeNav(navData);
+	await writeWebsiteData(websiteData);
+	await writeNav(navData);
 	await log?.("info", "本地配置已更新。");
 
 	const uploadEntries = await listGitHubDirectoryRecursive(

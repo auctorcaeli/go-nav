@@ -20,7 +20,7 @@ export interface SiteAccessStatus {
  */
 export async function readSiteAccessStatus(): Promise<SiteAccessStatus> {
 	const cookieStore = await cookies();
-	const nav = readNav();
+	const nav = await readNav();
 	const accessProtection = nav.accessProtection;
 	const passwordHash = accessProtection?.passwordHash;
 	const passwordConfigured = Boolean(passwordHash);

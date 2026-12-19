@@ -60,7 +60,7 @@ export async function POST(req: Request) {
 			);
 		}
 		const bytes = Buffer.from(await file.arrayBuffer());
-		const imageUpload = readNav().imageUpload;
+		const imageUpload = (await readNav()).imageUpload;
 		const url = await saveImageAsset(originalName, bytes, {
 			contentType: file.type,
 			compress: imageUpload?.compress === true,

@@ -14,6 +14,7 @@ import {
 	type AiSceneId,
 	type AiTool,
 } from "@/lib/ai/catalog";
+import { trackClick } from "@/lib/client/track-click";
 
 const PAGE_SIZE = 24;
 const ALL = "";
@@ -86,6 +87,27 @@ function ToolCard({ tool }: { tool: AiTool }) {
 			href={tool.url}
 			target="_blank"
 			rel="noopener noreferrer nofollow"
+			onClick={() =>
+				trackClick({
+					kind: "ai",
+					path: "/ai/",
+					title: tool.name,
+					url: tool.url,
+					siteId: tool.id,
+					categoryId: tool.category,
+				})
+			}
+			onAuxClick={(event) => {
+				if (event.button !== 1) return;
+				trackClick({
+					kind: "ai",
+					path: "/ai/",
+					title: tool.name,
+					url: tool.url,
+					siteId: tool.id,
+					categoryId: tool.category,
+				});
+			}}
 			className="group flex h-full flex-col rounded-xl border border-black/10 bg-white p-4 transition hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 motion-reduce:transform-none dark:border-white/10 dark:bg-zinc-900 dark:hover:border-zinc-600"
 		>
 			<div className="flex items-start gap-3">

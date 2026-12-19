@@ -24,7 +24,7 @@ export default async function SiteLayout({
 		}
 	}
 
-	const nav = getNav();
+	const nav = await getNav();
 	const siteUrl = getSiteUrl();
 	const websiteJsonLd = {
 		"@context": "https://schema.org",

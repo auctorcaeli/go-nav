@@ -29,5 +29,18 @@
 	],
 	"images": {
 		"binding": "IMAGES"
-	}
+	},
+	"kv_namespaces": [
+		{
+			"binding": "GO_NAV_KV",
+			"id": "98bd07ac3ada4a80b93c8e1f9edf2918"
+		}
+	],
+	"d1_databases": [
+		{
+			"binding": "GO_NAV_DB",
+			"database_name": "go-nav-stats",
+			"database_id": "24187882-7c3e-4065-8ac2-ad4b68c84362"
+		}
+	]
 }

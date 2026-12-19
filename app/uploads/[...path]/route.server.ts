@@ -3,6 +3,7 @@ import path from "node:path";
 import { Readable } from "node:stream";
 import { NextResponse } from "next/server";
 import { UPLOADS_DIR } from "@/lib/server/paths";
+import { readUploadFromRuntime } from "@/lib/server/store";
 
 const MIME: Record<string, string> = {
 	".png": "image/png",
@@ -23,6 +24,21 @@ export async function GET(
 	{ params }: { params: Promise<{ path: string[] }> },
 ) {
 	const { path: segs } = await params;
+	const runtimeAsset = await readUploadFromRuntime(segs.join("/"));
+	if (runtimeAsset) {
+		const ext = path.extname(segs.at(-1) || "").toLowerCase();
+		const headers = new Headers({
+			"Content-Type": runtimeAsset.contentType,
+			"Content-Length": String(runtimeAsset.bytes.byteLength),
+			"Cache-Control": "public, max-age=31536000, immutable",
+			ETag: `"kv-${runtimeAsset.bytes.byteLength.toString(16)}"`,
+			"X-Content-Type-Options": "nosniff",
+		});
+		if (ext === ".svg") {
+			headers.set("Content-Security-Policy", "script-src 'none'; sandbox");
+		}
+		return new Response(runtimeAsset.bytes as unknown as BodyInit, { headers });
+	}
 	const target = path.join(UPLOADS_DIR, ...segs);
 	const rel = path.relative(UPLOADS_DIR, target);
 	if (rel.startsWith("..") || path.isAbsolute(rel)) {

@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { dateToTimestamp, timestampToDate } from "@/lib/tools/timestamp";
-import { BUTTON_CLASS, CARD_CLASS, ErrorNote, Field, GHOST_BUTTON_CLASS, INPUT_CLASS, LABEL_CLASS, ResultBlock } from "./tool-ui";
+import { CARD_CLASS, ErrorNote, Field, GHOST_BUTTON_CLASS, INPUT_CLASS, ResultBlock } from "./tool-ui";
 
 const ERROR_TEXT: Record<string, string> = {
 	"invalid-timestamp": "不是有效的时间戳",
@@ -16,7 +16,6 @@ export function TimestampTool() {
 	const [dateText, setDateText] = useState("");
 	const [dateUnit, setDateUnit] = useState<"seconds" | "milliseconds">("seconds");
 
-	const now = useMemo(() => Date.now(), []);
 	const converted = timestampToDate(timestamp, unit);
 	const convertedDate = dateToTimestamp(dateText, dateUnit);
 
@@ -52,14 +51,14 @@ export function TimestampTool() {
 					<button
 						type="button"
 						className={GHOST_BUTTON_CLASS}
-						onClick={() => setTimestamp(String(Math.floor(now / 1000)))}
+						onClick={() => setTimestamp(String(Math.floor(Date.now() / 1000)))}
 					>
 						填入当前秒
 					</button>
 					<button
 						type="button"
 						className={GHOST_BUTTON_CLASS}
-						onClick={() => setTimestamp(String(now))}
+						onClick={() => setTimestamp(String(Date.now()))}
 					>
 						填入当前毫秒
 					</button>

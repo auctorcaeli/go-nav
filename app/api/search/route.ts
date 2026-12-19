@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { flattenSites, getWebsiteData } from "@/lib/config";
+import { readKvJson, writeKvJson } from "@/lib/server/kv-cache";
 
 /**
  * 公开的站点搜索索引（供全局命令面板使用）。
@@ -7,10 +8,18 @@ import { flattenSites, getWebsiteData } from "@/lib/config";
  * robots.txt 已 Disallow /api/，不会被搜索引擎收录。
  */
 export const dynamic = "force-dynamic";
+const CACHE_KEY = "cache:search:v1";
 
 export async function GET() {
 	try {
-		const sites = flattenSites(getWebsiteData().categories).map((site) => ({
+		const cached = await readKvJson<{ sites: unknown[] }>(CACHE_KEY);
+		if (cached && Array.isArray(cached.sites)) {
+			return NextResponse.json(cached, {
+				headers: { "Cache-Control": "public, max-age=60" },
+			});
+		}
+		const websiteData = await getWebsiteData();
+		const sites = flattenSites(websiteData.categories).map((site) => ({
 			id: site.id,
 			title: site.title,
 			description: site.description,
@@ -25,8 +34,10 @@ export async function GET() {
 			categoryName: site.categoryName,
 		}));
 
+		const payload = { sites };
+		await writeKvJson(CACHE_KEY, payload, 300);
 		return NextResponse.json(
-			{ sites },
+			payload,
 			{
 				headers: {
 					"Cache-Control": "public, max-age=60",

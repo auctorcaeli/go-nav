@@ -115,7 +115,7 @@ export async function POST(req: Request) {
 
 		const targetUrl = await normalizeTargetUrl(body.url);
 		const candidates = buildScreenshotSources(targetUrl);
-		const imageUpload = readNav().imageUpload;
+		const imageUpload = (await readNav()).imageUpload;
 		let lastError = "截图失败";
 
 		for (const source of candidates) {

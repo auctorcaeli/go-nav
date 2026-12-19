@@ -150,7 +150,7 @@ function hasPendingDuplicate(items: SiteSubmission[], url: string): boolean {
 /** 前台动态投稿。静态构建中该 server 路由不会被导出。 */
 export async function POST(req: Request) {
 	try {
-		const config = resolveSubmissionConfig(readNav().submission);
+		const config = resolveSubmissionConfig((await readNav()).submission);
 		if (!config.enabled) {
 			return json({ error: "投稿收录暂未开放" }, { status: 403 });
 		}
@@ -163,10 +163,11 @@ export async function POST(req: Request) {
 				{ status: 429 },
 			);
 		}
-		return await withSubmissionMutationLock(() => {
+		return await withSubmissionMutationLock(async () => {
 			const data = readSubmissionData();
+			const websiteData = await readWebsiteData();
 			if (
-				allSites(readWebsiteData().categories).some((site) =>
+				allSites(websiteData.categories).some((site) =>
 					isSameSubmissionUrl(site.url, input.url),
 				)
 			) {
@@ -304,7 +305,7 @@ export async function PATCH(req: Request) {
 	}
 	try {
 		const body = parseReviewBody(await readJsonBody(req));
-		return await withSubmissionMutationLock(() => {
+		return await withSubmissionMutationLock(async () => {
 			const data = readSubmissionData();
 			const index = data.submissions.findIndex((item) => item.id === body.id);
 			if (index < 0) return json({ error: "投稿记录不存在" }, { status: 404 });
@@ -329,7 +330,7 @@ export async function PATCH(req: Request) {
 			}
 
 			if (!body.categoryId) throw new Error("请选择收录分类");
-			const websiteData = readWebsiteData();
+			const websiteData = await readWebsiteData();
 			const category = findCategory(websiteData.categories, body.categoryId);
 			if (!category) throw new Error("目标分类不存在，请刷新后重试");
 			if (category.children?.length) throw new Error("请选择没有子分类的分类");
@@ -350,7 +351,7 @@ export async function PATCH(req: Request) {
 					site,
 				),
 			};
-			writeWebsiteData(nextWebsiteData);
+			await writeWebsiteData(nextWebsiteData);
 			const next: SiteSubmission = {
 				...current,
 				status: "approved",
@@ -373,7 +374,7 @@ export async function PATCH(req: Request) {
 				ok: true,
 				submissions: sortSubmissions(submissions),
 				websiteData: nextWebsiteData,
-				revision: getConfigRevision(),
+				revision: await getConfigRevision(),
 			});
 		});
 	} catch (error) {

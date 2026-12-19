@@ -32,7 +32,7 @@ export async function POST(req: Request) {
 		return NextResponse.json({ error: "请求格式不正确" }, { status: 400 });
 	}
 
-	const accessProtection = readNav().accessProtection;
+	const accessProtection = (await readNav()).accessProtection;
 	if (accessProtection?.enabled !== true) {
 		failures.delete(key);
 		const response = NextResponse.json({ ok: true });

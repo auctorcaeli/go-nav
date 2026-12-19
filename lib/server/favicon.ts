@@ -111,7 +111,7 @@ export async function saveFaviconFromUrl(
 		throw new Error("图标过大（最大 2MB）");
 	}
 
-	const imageUpload = readNav().imageUpload;
+	const imageUpload = (await readNav()).imageUpload;
 	const prefix = sanitizeFileNamePrefix(options?.fileNamePrefix);
 	return saveImageAsset(`${prefix}${ext}`, bytes, {
 		dedupeByContent: true,

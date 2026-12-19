@@ -15,6 +15,7 @@ import {
 	saveHomeSnapshot,
 	savePageSnapshot,
 } from "@/lib/client/home-restore";
+import { trackClick } from "@/lib/client/track-click";
 import { buildSiteDetailPath, buildSiteDetailSlug } from "@/lib/site-detail";
 import type { SiteCardData, SiteCardNavigationModel } from "./site-card.types";
 
@@ -55,11 +56,23 @@ export function useSiteCardNavigation({
 				event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
 
 			if (isModifiedClick) {
+				trackClick({
+					kind: "site",
+					title: site.title,
+					url: preferredHref,
+					siteId: site.id,
+				});
 				if (trackVisit) recordVisit(site as NavSite);
 				return;
 			}
 
 			event.preventDefault();
+			trackClick({
+				kind: "site",
+				title: site.title,
+				url: preferredHref,
+				siteId: site.id,
+			});
 			if (trackVisit) {
 				recordVisit(site as NavSite);
 			}
@@ -71,6 +84,7 @@ export function useSiteCardNavigation({
 		[
 			layout?.autoUseIntranet,
 			layout?.linkTarget,
+			preferredHref,
 			site,
 			trackVisit,
 			useDetailPage,
@@ -83,6 +97,12 @@ export function useSiteCardNavigation({
 			if (event.button !== 1) return;
 
 			event.preventDefault();
+			trackClick({
+				kind: "site",
+				title: site.title,
+				url: preferredHref,
+				siteId: site.id,
+			});
 			if (trackVisit) {
 				recordVisit(site as NavSite);
 			}
@@ -98,6 +118,7 @@ export function useSiteCardNavigation({
 		[
 			layout?.autoUseIntranet,
 			layout?.linkTarget,
+			preferredHref,
 			site,
 			trackVisit,
 			useDetailPage,

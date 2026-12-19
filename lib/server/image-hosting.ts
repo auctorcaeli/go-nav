@@ -9,7 +9,7 @@ import {
 } from "@/lib/server/paths";
 import {
 	readJsonOr,
-	saveUpload,
+	saveUploadAsync,
 	writeJsonAtomic,
 	type SaveUploadOptions,
 } from "@/lib/server/store";
@@ -1284,7 +1284,7 @@ export async function saveImageAsset(
 	)}${asset.ext}`;
 
 	if (config.mode === "local") {
-		return saveUpload(preparedFileName, asset.bytes, options);
+		return saveUploadAsync(preparedFileName, asset.bytes, options);
 	}
 
 	assertRemoteReady(config);

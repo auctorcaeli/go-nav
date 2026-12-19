@@ -8,13 +8,13 @@ import { getNav, getWebsiteData } from "@/lib/config";
 import { pluginHasRenderablePayload } from "@/lib/plugin-config";
 import { toPublicNavConfig } from "@/lib/site-access-config";
 
-export function SiteShell() {
+export async function SiteShell() {
 	if ((process.env.BUILD_MODE || "server").toLowerCase() === "html") {
 		return <RuntimeSiteShell />;
 	}
 
-	const websiteData = getWebsiteData();
-	const nav = toPublicNavConfig(getNav());
+	const websiteData = await getWebsiteData();
+	const nav = toPublicNavConfig(await getNav());
 	const plugins = (nav.plugins ?? [])
 		.filter(pluginHasRenderablePayload)
 		.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));

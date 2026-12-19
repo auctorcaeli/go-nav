@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { classifyIp } from "@/lib/ip/address";
 import { lookupIpDetails } from "@/lib/ip/providers";
 import { summarizeIpQuality } from "@/lib/ip/scoring";
+import { readKvJson, writeKvJson } from "@/lib/server/kv-cache";
 
 export const dynamic = "force-dynamic";
 
@@ -21,8 +22,22 @@ export async function GET(request: NextRequest) {
 			{ status: 400, headers: { "Cache-Control": "no-store" } },
 		);
 	}
+	const cacheKey = `cache:ip:lookup:v1:${classification.ip}`;
 
 	try {
+		const cached = await readKvJson<{
+			lookup: Awaited<ReturnType<typeof lookupIpDetails>>;
+			quality: ReturnType<typeof summarizeIpQuality>;
+		}>(cacheKey);
+		if (cached?.lookup?.ip === classification.ip) {
+			return NextResponse.json(cached, {
+				headers: {
+					"Cache-Control": classification.isPublic
+						? "public, s-maxage=3600, stale-while-revalidate=86400"
+						: "no-store",
+				},
+			});
+		}
 		const lookup = await lookupIpDetails(classification.ip);
 		if (
 			classification.isPublic &&
@@ -35,8 +50,12 @@ export async function GET(request: NextRequest) {
 				{ status: 502, headers: { "Cache-Control": "no-store" } },
 			);
 		}
+		const payload = { lookup, quality: summarizeIpQuality(lookup) };
+		if (classification.isPublic) {
+			await writeKvJson(cacheKey, payload, 3600);
+		}
 		return NextResponse.json(
-			{ lookup, quality: summarizeIpQuality(lookup) },
+			payload,
 			{
 				headers: {
 					"Cache-Control": classification.isPublic

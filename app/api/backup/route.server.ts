@@ -58,8 +58,8 @@ async function readRequestBuffer(req: Request, maxBytes: number): Promise<Buffer
 	return Buffer.from(ab);
 }
 
-function restoreBackup(buf: Buffer) {
-	const restored = restoreDataBackupZip(buf);
+async function restoreBackup(buf: Buffer) {
+	const restored = await restoreDataBackupZip(buf);
 	revalidateFrontendPaths();
 	return NextResponse.json({ ok: true, restored });
 }
@@ -75,7 +75,7 @@ export async function GET() {
 		return NextResponse.json({ error: "未登录" }, { status: 401 });
 	}
 	try {
-		const zipBuf = createDataBackupZip();
+		const zipBuf = await createDataBackupZip();
 		// Buffer 是 Uint8Array 的子类，可直接作为 Response Body
 		return new NextResponse(new Uint8Array(zipBuf), {
 			status: 200,
@@ -120,7 +120,7 @@ export async function POST(req: Request) {
 
 		if (action === "complete") {
 			const buf = consumeBackupUpload(readUploadDescriptor(req));
-			return restoreBackup(buf);
+			return await restoreBackup(buf);
 		}
 
 		if (action) {
@@ -137,7 +137,7 @@ export async function POST(req: Request) {
 				{ status: 400 },
 			);
 		}
-		return restoreBackup(buf);
+		return await restoreBackup(buf);
 	} catch (e) {
 		if (e instanceof RequestBodyTooLargeError) {
 			return NextResponse.json(

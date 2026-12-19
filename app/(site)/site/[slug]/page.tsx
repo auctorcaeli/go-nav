@@ -18,13 +18,13 @@ const isHtmlDeployment =
 const isServerDeployment =
 	(process.env.BUILD_MODE || "server").toLowerCase() === "server";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
 	if (isHtmlDeployment) {
 		return [{ slug: STATIC_PLACEHOLDER_SLUG }];
 	}
 
-	const nav = getNav();
-	const websiteData = getWebsiteData();
+	const nav = await getNav();
+	const websiteData = await getWebsiteData();
 	const entries = collectSiteDetailEntries(websiteData.categories);
 
 	// Next.js static export requires at least one prerendered param for dynamic routes.
@@ -42,7 +42,7 @@ export async function generateMetadata(
 	props: SiteDetailRouteProps,
 ): Promise<Metadata> {
 	const { slug } = await props.params;
-	const nav = getNav();
+	const nav = await getNav();
 	const base = {
 		title: nav.title,
 		description: nav.description,
@@ -51,7 +51,8 @@ export async function generateMetadata(
 		return base;
 	}
 
-	const entries = collectSiteDetailEntries(getWebsiteData().categories);
+	const websiteData = await getWebsiteData();
+	const entries = collectSiteDetailEntries(websiteData.categories);
 	const matched = findSiteDetailEntryBySlug(entries, slug);
 	if (!matched || nav.layout?.enableSiteDetailPage !== true) {
 		return base;
@@ -87,13 +88,13 @@ export default async function SiteDetailRoute(props: SiteDetailRouteProps) {
 		return null;
 	}
 
-	const nav = getNav();
+	const nav = await getNav();
 	const detailEnabled = nav.layout?.enableSiteDetailPage === true;
 	if (!detailEnabled || slug === STATIC_PLACEHOLDER_SLUG) {
 		notFound();
 	}
 
-	const websiteData = getWebsiteData();
+	const websiteData = await getWebsiteData();
 	const entries = collectSiteDetailEntries(websiteData.categories);
 	const matched = findSiteDetailEntryBySlug(entries, slug);
 	if (!matched) notFound();

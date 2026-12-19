@@ -16,9 +16,11 @@ async function requireAuth(): Promise<boolean> {
  * 通过整体 JSON.stringify + 正则扫描，可以覆盖任意嵌套字段，
  * 包括插件 code 中的字符串引用，避免误删。
  */
-function collectUsedFiles(): Set<string> {
-	const nav = readNav();
-	const website = readWebsiteData();
+async function collectUsedFiles(): Promise<Set<string>> {
+	const [nav, website] = await Promise.all([
+		readNav(),
+		readWebsiteData(),
+	]);
 	const haystack = JSON.stringify(nav) + "\n" + JSON.stringify(website);
 	// 仅匹配合法文件名字符（字母/数字/点/下划线/短横），避免把查询串、转义字符吃进去
 	const re = /\/uploads\/([A-Za-z0-9._-]+)/g;
@@ -44,8 +46,8 @@ function listExistingFiles(): string[] {
 		});
 }
 
-function computeOrphans() {
-	const used = collectUsedFiles();
+async function computeOrphans() {
+	const used = await collectUsedFiles();
 	const existing = listExistingFiles();
 	const orphans = existing.filter((name) => !used.has(name));
 	return {
@@ -64,7 +66,7 @@ export async function GET() {
 		return NextResponse.json({ error: "未登录" }, { status: 401 });
 	}
 	try {
-		const { orphans, usedCount, totalCount } = computeOrphans();
+		const { orphans, usedCount, totalCount } = await computeOrphans();
 		return NextResponse.json({
 			orphans,
 			used: usedCount,
@@ -84,7 +86,7 @@ export async function POST() {
 		return NextResponse.json({ error: "未登录" }, { status: 401 });
 	}
 	try {
-		const { orphans, totalCount } = computeOrphans();
+		const { orphans, totalCount } = await computeOrphans();
 		const deleted: string[] = [];
 		const failed: { name: string; error: string }[] = [];
 		for (const name of orphans) {

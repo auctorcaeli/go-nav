@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { fromHex, fromHsl, fromRgb, type ColorResult } from "@/lib/tools/color";
-import { CARD_CLASS, ErrorNote, Field, INPUT_CLASS, LABEL_CLASS, ResultBlock } from "./tool-ui";
+import { CARD_CLASS, ErrorNote, Field, INPUT_CLASS, ResultBlock } from "./tool-ui";
 
 const ERROR_TEXT: Record<string, string> = {
 	"invalid-hex": "HEX 格式应为 #abc 或 #aabbcc",

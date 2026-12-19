@@ -35,10 +35,12 @@ export async function GET() {
 		return NextResponse.json({ error: "未登录" }, { status: 401 });
 	}
 	try {
-		const revision = getConfigRevision();
+		const revision = await getConfigRevision();
+		const websiteData = await readWebsiteData();
+		const nav = await readNav();
 		const res = NextResponse.json({
-			websiteData: readWebsiteData(),
-			nav: toAdminNavConfig(readNav()),
+			websiteData,
+			nav: toAdminNavConfig(nav),
 			revision,
 		});
 		res.headers.set("ETag", `"${revision}"`);
@@ -63,7 +65,7 @@ export async function PUT(req: Request) {
 		return NextResponse.json({ error: "invalid body" }, { status: 400 });
 	}
 	try {
-		const currentRevision = getConfigRevision();
+		const currentRevision = await getConfigRevision();
 		const ifMatch = req.headers.get("if-match")?.replace(/^"|"$/g, "");
 		const expectedRevision = body.revision || ifMatch;
 		if (expectedRevision && expectedRevision !== currentRevision) {
@@ -77,12 +79,12 @@ export async function PUT(req: Request) {
 			);
 		}
 		const savedNav = body.nav
-			? prepareNavForWrite(body.nav, readNav())
+			? prepareNavForWrite(body.nav, await readNav())
 			: undefined;
-		if (body.websiteData) writeWebsiteData(body.websiteData);
-		if (savedNav) writeNav(savedNav);
+		if (body.websiteData) await writeWebsiteData(body.websiteData);
+		if (savedNav) await writeNav(savedNav);
 		revalidateFrontendPaths();
-		const revision = getConfigRevision();
+		const revision = await getConfigRevision();
 		const res = NextResponse.json({
 			ok: true,
 			revision,

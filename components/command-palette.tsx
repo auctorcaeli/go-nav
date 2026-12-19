@@ -9,6 +9,7 @@ import {
 	type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { SiteIcon } from "@/components/site-icon";
+import { trackClick } from "@/lib/client/track-click";
 
 interface SearchSite {
 	id?: string;
@@ -218,6 +219,11 @@ export function CommandPalette() {
 			if (item.kind === "page") {
 				window.location.href = item.href;
 			} else {
+				trackClick({
+					kind: "command",
+					title: item.title,
+					url: item.href,
+				});
 				window.open(item.href, "_blank", "noopener,noreferrer");
 			}
 			close();

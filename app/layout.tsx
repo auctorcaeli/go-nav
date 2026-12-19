@@ -17,7 +17,7 @@ export const viewport: Viewport = {
 	initialScale: 1,
 };
 
-export function generateMetadata(): Metadata {
+export async function generateMetadata(): Promise<Metadata> {
 	if (isHtmlDeployment) {
 		return {
 			title: "Go Nav",
@@ -25,7 +25,7 @@ export function generateMetadata(): Metadata {
 		};
 	}
 
-	const nav = getNav();
+	const nav = await getNav();
 	const other: Metadata["other"] = {};
 	if (nav.copyright) {
 		other.copyright = nav.copyright;
@@ -95,14 +95,14 @@ function getScrollRestorationScript() {
 })()`;
 }
 
-export default function RootLayout({
+export default async function RootLayout({
 	children,
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
 	const themeMode = isHtmlDeployment
 		? "system"
-		: (getNav().themeMode ?? "light");
+		: ((await getNav()).themeMode ?? "light");
 	return (
 		<html lang="zh-CN" className="h-full antialiased" suppressHydrationWarning>
 			<head>

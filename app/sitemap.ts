@@ -5,9 +5,7 @@ import { collectSiteDetailEntries } from "@/lib/site-detail";
 import { getSiteUrl } from "@/lib/site-url";
 import { AVAILABLE_TOOLS } from "@/lib/tools/registry";
 
-export const dynamic = "force-static";
-
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	const origin = resolveSiteOrigin();
 	const now = new Date();
 	const home: MetadataRoute.Sitemap = [
@@ -24,12 +22,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
 		return home;
 	}
 
-	const nav = getNav();
+	const nav = await getNav();
 	if (nav.accessProtection?.enabled === true) {
 		return home;
 	}
 	const detailEnabled = nav.layout?.enableSiteDetailPage === true;
-	const websiteData = getWebsiteData();
+	const websiteData = await getWebsiteData();
 	const detailEntries = detailEnabled
 		? collectSiteDetailEntries(websiteData.categories)
 		: [];

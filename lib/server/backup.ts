@@ -69,9 +69,11 @@ function readAllUploads(): ZipEntry[] {
 	return entries;
 }
 
-export function createDataBackupZip(): Buffer {
-	const websiteData = readWebsiteData();
-	const nav = readNav();
+export async function createDataBackupZip(): Promise<Buffer> {
+	const [websiteData, nav] = await Promise.all([
+		readWebsiteData(),
+		readNav(),
+	]);
 	const submissionData = readSubmissionData();
 	const meta = {
 		version: "2.0",
@@ -98,7 +100,9 @@ export function createBackupFileName(date = new Date()): string {
 	return `go-nav-backup-${date.toISOString().slice(0, 10)}.zip`;
 }
 
-export function restoreDataBackupZip(buf: Buffer): BackupRestoreResult {
+export async function restoreDataBackupZip(
+	buf: Buffer,
+): Promise<BackupRestoreResult> {
 	let entries: ZipEntry[];
 	try {
 		entries = parseZip(buf, {
@@ -165,8 +169,8 @@ export function restoreDataBackupZip(buf: Buffer): BackupRestoreResult {
 		);
 	}
 
-	if (websiteData) writeWebsiteData(websiteData);
-	if (nav) writeNav(nav);
+	if (websiteData) await writeWebsiteData(websiteData);
+	if (nav) await writeNav(nav);
 	if (submissionData) writeSubmissionData(submissionData);
 	if (uploads.length > 0) {
 		fs.mkdirSync(UPLOADS_DIR, { recursive: true });

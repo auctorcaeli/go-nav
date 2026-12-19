@@ -9,6 +9,7 @@ import {
 } from "@/lib/ip/reputation-providers";
 import { buildReputation } from "@/lib/ip/scoring";
 import type { ReputationProviderResults } from "@/lib/ip/types";
+import { readKvJson, writeKvJson } from "@/lib/server/kv-cache";
 
 export const dynamic = "force-dynamic";
 
@@ -37,8 +38,22 @@ export async function GET(request: NextRequest) {
 			{ status: 400, headers: { "Cache-Control": "no-store" } },
 		);
 	}
+	const cacheKey = `cache:ip:reputation:v1:${classification.ip}`;
 
 	try {
+		const cached = await readKvJson<{
+			lookup: Awaited<ReturnType<typeof lookupIpDetails>>;
+			reputation: ReturnType<typeof buildReputation>;
+		}>(cacheKey);
+		if (cached?.lookup?.ip === classification.ip) {
+			return NextResponse.json(cached, {
+				headers: {
+					"Cache-Control": classification.isPublic
+						? "public, s-maxage=600, stale-while-revalidate=3600"
+						: "no-store",
+				},
+			});
+		}
 		const lookup = await lookupIpDetails(classification.ip);
 		if (
 			classification.isPublic &&
@@ -102,8 +117,12 @@ export async function GET(request: NextRequest) {
 				string
 			>,
 		);
+		const payload = { lookup, reputation };
+		if (classification.isPublic) {
+			await writeKvJson(cacheKey, payload, 600);
+		}
 		return NextResponse.json(
-			{ lookup, reputation },
+			payload,
 			{
 				headers: {
 					"Cache-Control": classification.isPublic

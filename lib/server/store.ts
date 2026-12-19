@@ -5,6 +5,7 @@ import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import type { NavConfig, WebsiteData } from "@/types";
 import { DEFAULT_ENGINE_SELECTOR_WIDTH } from "@/lib/search-config";
 import { BUNDLED_NAV, BUNDLED_WEBSITE } from "./bundled-data";
+import { getRuntimeKv } from "./runtime-bindings";
 import {
     getStructuredFileFormat,
     listStructuredDataFileCandidates,
@@ -166,6 +167,9 @@ function isMissingFileError(e: unknown): boolean {
 }
 
 const structuredCache = new Map<string, { stamp: string; value: unknown }>();
+const KV_NAV_KEY = "config:nav:v1";
+const KV_WEBSITE_KEY = "config:website:v1";
+const KV_REVISION_KEY = "config:revision:v1";
 
 function cloneJson<T>(value: T): T {
 	return JSON.parse(JSON.stringify(value)) as T;
@@ -224,30 +228,97 @@ export function stringifyStructuredContent(
 	return stringifyStructuredFile(value, file);
 }
 
-export function readWebsiteData(): WebsiteData {
+export async function readWebsiteData(): Promise<WebsiteData> {
+	const kv = getRuntimeKv();
+	if (kv) {
+		try {
+			const value = await kv.get<WebsiteData>(KV_WEBSITE_KEY, "json");
+			if (value && typeof value === "object" && Array.isArray(value.categories)) {
+				return value;
+			}
+			return cloneJson(BUNDLED_WEBSITE);
+		} catch (error) {
+			console.warn(
+				`[store] 读取 KV website 配置失败，使用构建快照：${(error as Error).message}`,
+			);
+			return cloneJson(BUNDLED_WEBSITE);
+		}
+	}
 	return readJsonOr<WebsiteData>(
 		resolveWebsiteFilePathForRead(),
 		BUNDLED_WEBSITE,
 	);
 }
 
-export function writeWebsiteData(v: WebsiteData) {
+export async function writeWebsiteData(v: WebsiteData) {
+	const kv = getRuntimeKv();
+	if (kv) {
+		await kv.put(KV_WEBSITE_KEY, JSON.stringify(v));
+		await kv.put(KV_REVISION_KEY, createRuntimeRevision());
+		await kv.delete("cache:search:v1");
+		return;
+	}
 	const target = resolveWebsiteFilePathForWrite();
 	writeJsonAtomic(target, v);
 	pruneLegacyStructuredFiles("website", target);
 }
 
-export function readNav(): NavConfig {
+export async function readNav(): Promise<NavConfig> {
+	const kv = getRuntimeKv();
+	if (kv) {
+		try {
+			const value = await kv.get<NavConfig>(KV_NAV_KEY, "json");
+			if (value && typeof value === "object" && !Array.isArray(value)) {
+				return value;
+			}
+			return cloneJson(BUNDLED_NAV);
+		} catch (error) {
+			console.warn(
+				`[store] 读取 KV nav 配置失败，使用构建快照：${(error as Error).message}`,
+			);
+			return cloneJson(BUNDLED_NAV);
+		}
+	}
 	return readJsonOr<NavConfig>(resolveNavFilePathForRead(), BUNDLED_NAV);
 }
 
-export function writeNav(v: NavConfig) {
+export async function writeNav(v: NavConfig) {
+	const kv = getRuntimeKv();
+	if (kv) {
+		await kv.put(KV_NAV_KEY, JSON.stringify(v));
+		await kv.put(KV_REVISION_KEY, createRuntimeRevision());
+		await kv.delete("cache:search:v1");
+		return;
+	}
 	const target = resolveNavFilePathForWrite();
 	writeJsonAtomic(target, v);
 	pruneLegacyStructuredFiles("nav", target);
 }
 
-export function getConfigRevision(): string {
+export async function getConfigRevision(): Promise<string> {
+	const kv = getRuntimeKv();
+	if (kv) {
+		try {
+			const saved = await kv.get(KV_REVISION_KEY);
+			if (saved) return saved;
+			const [nav, website] = await Promise.all([
+				kv.get(KV_NAV_KEY),
+				kv.get(KV_WEBSITE_KEY),
+			]);
+			return createHash("sha256")
+				.update(`${nav ?? ""}|${website ?? ""}`)
+				.digest("hex")
+				.slice(0, 16);
+		} catch (error) {
+			console.warn(
+				`[store] 读取 KV 配置版本失败，改用构建快照：${(error as Error).message}`,
+			);
+			return createHash("sha256")
+				.update(`${JSON.stringify(BUNDLED_NAV)}|${JSON.stringify(BUNDLED_WEBSITE)}`)
+				.digest("hex")
+				.slice(0, 16);
+		}
+	}
 	const parts = [
 		resolveWebsiteFilePathForRead(),
 		resolveNavFilePathForRead(),
@@ -261,6 +332,13 @@ export function getConfigRevision(): string {
 	});
 	return createHash("sha256")
 		.update(parts.join("|"))
+		.digest("hex")
+		.slice(0, 16);
+}
+
+function createRuntimeRevision() {
+	return createHash("sha256")
+		.update(`${Date.now()}:${Math.random()}`)
 		.digest("hex")
 		.slice(0, 16);
 }
@@ -303,6 +381,82 @@ export function saveUpload(
 
 	fs.writeFileSync(hashFilePath, bytes);
 	return toUploadUrl(hashFileName);
+}
+
+const UPLOAD_CONTENT_TYPES: Record<string, string> = {
+	".png": "image/png",
+	".jpg": "image/jpeg",
+	".jpeg": "image/jpeg",
+	".gif": "image/gif",
+	".webp": "image/webp",
+	".svg": "image/svg+xml",
+	".ico": "image/x-icon",
+};
+
+function uploadContentType(fileName: string) {
+	return (
+		UPLOAD_CONTENT_TYPES[path.extname(fileName).toLowerCase()] ||
+		"application/octet-stream"
+	);
+}
+
+/**
+ * Cloudflare 运行时把上传素材写入 KV，本地/Docker 继续写入 data/uploads。
+ */
+export async function saveUploadAsync(
+	fileName: string,
+	bytes: Buffer,
+	options?: SaveUploadOptions,
+): Promise<string> {
+	const kv = getRuntimeKv();
+	if (!kv) return saveUpload(fileName, bytes, options);
+
+	const ext = sanitizeExtension(path.extname(fileName)) || ".bin";
+	const base = createUploadBaseName(
+		path.basename(fileName, path.extname(fileName)),
+	);
+	let targetName = "";
+	if (options?.dedupeByContent) {
+		const contentHash = createUploadContentHash(bytes);
+		targetName = `${base}-${contentHash.slice(0, 12)}${ext}`;
+		const existing = await kv.get(`upload:${targetName}`, "arrayBuffer");
+		if (existing) return toUploadUrl(targetName);
+	} else {
+		for (let attempt = 0; attempt < 8; attempt += 1) {
+			const unique = `${base}-${Math.random().toString(36).slice(2, 8)}${ext}`;
+			if (!(await kv.get(`upload:${unique}`, "arrayBuffer"))) {
+				targetName = unique;
+				break;
+			}
+		}
+		if (!targetName) throw new Error("上传文件名生成失败，请重试");
+	}
+
+	await kv.put(`upload:${targetName}`, new Uint8Array(bytes), {
+		metadata: {
+			contentType: uploadContentType(targetName),
+			size: bytes.length,
+		},
+	});
+	return toUploadUrl(targetName);
+}
+
+export async function readUploadFromRuntime(
+	fileName: string,
+): Promise<{ bytes: Uint8Array; contentType: string } | null> {
+	const kv = getRuntimeKv();
+	if (!kv) return null;
+	const safe = path.basename(fileName);
+	if (!safe || safe !== fileName) return null;
+	const entry = await kv.getWithMetadata<{ contentType?: string }>(
+		`upload:${safe}`,
+		"arrayBuffer",
+	);
+	if (!entry.value) return null;
+	return {
+		bytes: new Uint8Array(entry.value),
+		contentType: entry.metadata?.contentType || uploadContentType(safe),
+	};
 }
 
 function sanitizeExtension(ext: string): string {

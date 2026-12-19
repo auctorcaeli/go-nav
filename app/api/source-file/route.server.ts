@@ -22,13 +22,13 @@ async function requireAuth(): Promise<boolean> {
 	return !!verifySession(token);
 }
 
-function buildSourceFilePayload(websiteData: WebsiteData) {
+async function buildSourceFilePayload(websiteData: WebsiteData) {
 	const targetFile = resolveWebsiteFilePathForWrite();
 	return {
 			content: stringifyStructuredContent(websiteData, targetFile),
 			fileName: path.basename(targetFile),
 			format: getStructuredFileFormat(targetFile),
-			revision: getConfigRevision(),
+			revision: await getConfigRevision(),
 		};
 }
 
@@ -37,8 +37,8 @@ export async function GET() {
 		return NextResponse.json({ error: "未登录" }, { status: 401 });
 	}
 	try {
-		const websiteData = readWebsiteData();
-		return NextResponse.json(buildSourceFilePayload(websiteData));
+		const websiteData = await readWebsiteData();
+		return NextResponse.json(await buildSourceFilePayload(websiteData));
 	} catch (e) {
 		return NextResponse.json({ error: (e as Error).message }, { status: 500 });
 	}
@@ -70,12 +70,12 @@ export async function PUT(req: Request) {
 		if (!websiteData || typeof websiteData !== "object" || Array.isArray(websiteData)) {
 			return NextResponse.json({ error: "配置内容无效" }, { status: 400 });
 		}
-		writeWebsiteData(websiteData);
+		await writeWebsiteData(websiteData);
 		revalidateFrontendPaths();
 		return NextResponse.json({
 			ok: true,
 			websiteData,
-			...buildSourceFilePayload(websiteData),
+			...(await buildSourceFilePayload(websiteData)),
 		});
 	} catch (e) {
 		return NextResponse.json({ error: (e as Error).message }, { status: 500 });

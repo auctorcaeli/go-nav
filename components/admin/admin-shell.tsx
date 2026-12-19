@@ -44,6 +44,7 @@ import {
     BiSync,
     BiMessageSquareAdd,
     BiLockAlt,
+    BiBarChartAlt2,
 } from "react-icons/bi";
 import {
     applyImportAtom,
@@ -82,7 +83,8 @@ type RouteKey =
 	| "image-host"
 	| "sync"
 	| "import"
-	| "source-file";
+	| "source-file"
+	| "stats";
 
 interface NavItem {
 	key: RouteKey;
@@ -194,6 +196,12 @@ const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
 	{
 		title: "数据管理",
 		items: [
+			{
+				key: "stats",
+				label: "点击统计",
+				icon: <BiBarChartAlt2 className="size-5" />,
+				desc: "D1 点击趋势、热点目标与 KV 缓存状态",
+			},
 			{
 				key: "backup",
 				label: "本地备份",

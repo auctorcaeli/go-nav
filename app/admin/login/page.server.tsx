@@ -13,7 +13,7 @@ export default async function AdminLoginPage() {
 	if (verifySession(store.get(SESSION_COOKIE)?.value)) {
 		redirect("/admin/categories/");
 	}
-	const nav = getNav();
+	const nav = await getNav();
 	const logoSrc = getIconImageSrc(nav.logo);
 
 	return (

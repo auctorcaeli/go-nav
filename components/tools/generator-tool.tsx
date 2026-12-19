@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { generatePassword, generateUuid, type PasswordOptions } from "@/lib/tools/generator";
-import { BUTTON_CLASS, CARD_CLASS, ErrorNote, Field, INPUT_CLASS, ResultBlock } from "./tool-ui";
+import { BUTTON_CLASS, CARD_CLASS, ErrorNote, Field, ResultBlock } from "./tool-ui";
 
 export function GeneratorTool() {
 	const [options, setOptions] = useState<PasswordOptions>({

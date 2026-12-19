@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { DATA_DIR } from "./paths";
+import { getRuntimeKv } from "./runtime-bindings";
 
 /** 登录 cookie 名称 */
 export const SESSION_COOKIE = "nav_session";
@@ -47,6 +48,9 @@ function createPersistentSecret(secretFile: string): string {
 
 function getSecret(): string {
 	if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
+	if (getRuntimeKv()) {
+		throw new Error("Cloudflare 运行时请配置 SESSION_SECRET 环境变量或 Secret");
+	}
 	if (fileSecret !== undefined) return fileSecret ?? createPersistentSecret(path.join(DATA_DIR, ".session-secret"));
 	const secretFile = path.join(DATA_DIR, ".session-secret");
 	const secret = readFileSecret(secretFile) ?? createPersistentSecret(secretFile);
