@@ -4,6 +4,7 @@ import type { AdConfig, LayoutConfig } from "@/types";
 import { AdBanner } from "../ad-banner";
 import { CategorySection } from "../category-section";
 import { Favorites } from "../favorites";
+import { HomeFeatureShortcuts } from "../home-feature-shortcuts";
 import { RecentVisits } from "../recent-visits";
 import { PageEmptyState } from "../ui/empty-state-blocks";
 import type { AppLayoutViewModel } from "./app-layout.types";
@@ -72,6 +73,7 @@ export function AppLayoutHomeContent({
 	return (
 		<>
 			{homeAds}
+			<HomeFeatureShortcuts padding={cardGrid.padding} />
 			<Favorites cards={cardGrid} layout={layout} />
 
 			{showRecentVisits ? (

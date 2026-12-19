@@ -10,8 +10,7 @@ import {
 	TextField,
 	toast,
 } from "@heroui/react";
-import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { BiShow, BiHide } from "react-icons/bi";
 import { getIconImageSrc } from "@/lib/icon";
 
@@ -26,17 +25,15 @@ export function LoginForm({
 	websiteLogo,
 	showBrand,
 }: LoginFormProps) {
-	const router = useRouter();
 	const [username, setUsername] = useState("");
 	const [password, setPassword] = useState("");
 	const [status, setStatus] = useState<"idle" | "submitting" | "navigating">(
 		"idle",
 	);
-	const [isNavigating, startNavigation] = useTransition();
 	const submittingRef = useRef(false);
 	const [showPwd, setShowPwd] = useState(false);
 	const logoSrc = getIconImageSrc(websiteLogo);
-	const loading = status !== "idle" || isNavigating;
+	const loading = status !== "idle";
 
 	const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
@@ -55,11 +52,9 @@ export function LoginForm({
 			}
 			// 成功提示持续到后台挂载，覆盖鉴权、路由响应和页面代码加载。
 			setStatus("navigating");
-			startNavigation(() => {
-				router.replace("/admin/categories/");
-				// 登录接口更新 cookie 后，重新读取服务端鉴权和配置。
-				router.refresh();
-			});
+			// 登录页只进入一次；整页跳转可避免 Safari 复用旧的未登录路由缓存。
+			// eslint-disable-next-line @next/next/no-location-assign-relative-destination
+			window.location.assign("/admin/categories/");
 		} catch (err) {
 			submittingRef.current = false;
 			setStatus("idle");
