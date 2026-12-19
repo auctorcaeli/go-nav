@@ -16,9 +16,15 @@ export default function ToolsLayout({ children }: { children: React.ReactNode })
 						</span>
 						<Link
 							href="/tools/"
-							className="text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+							className="text-sm font-medium text-zinc-900 dark:text-zinc-100"
 						>
 							工具箱
+						</Link>
+						<Link
+							href="/ai/"
+							className="text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+						>
+							AI 导航
 						</Link>
 					</div>
 					<nav className="flex items-center gap-2">

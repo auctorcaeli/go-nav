@@ -49,6 +49,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
 		changeFrequency: "weekly",
 		priority: 0.8,
 	});
+	urls.push({
+		url: `${origin}/ai/`,
+		lastModified: now,
+		changeFrequency: "daily",
+		priority: 0.8,
+	});
 	for (const tool of AVAILABLE_TOOLS) {
 		urls.push({
 			url: `${origin}/tools/${tool.name}/`,

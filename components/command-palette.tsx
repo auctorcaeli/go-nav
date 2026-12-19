@@ -35,6 +35,18 @@ const STATIC_ENTRIES: StaticEntry[] = [
 		href: "/",
 		keywords: ["home", "shouye", "导航", "首页"],
 	},
+	{
+		title: "在线工具箱",
+		subtitle: "9 款浏览器本地工具",
+		href: "/tools/",
+		keywords: ["tools", "tool", "工具箱", "工具", "gongjuxiang"],
+	},
+	{
+		title: "AI 工具导航",
+		subtitle: "12 个场景筛选",
+		href: "/ai/",
+		keywords: ["ai", "人工智能", "导航", "场景", "changjing"],
+	},
 ];
 
 const MAX_RESULTS = 20;
@@ -126,13 +138,18 @@ export function CommandPalette() {
 
 	const results = useMemo(() => {
 		const keyword = query.trim().toLowerCase();
+		const tokens = keyword.split(/\s+/).filter(Boolean);
 
 		const staticMatches = STATIC_ENTRIES.filter((entry) => {
-			if (!keyword) return true;
-			return (
-				entry.title.toLowerCase().includes(keyword) ||
-				entry.keywords.some((k) => k.includes(keyword))
-			);
+			if (tokens.length === 0) return true;
+			const searchable = [
+				entry.title,
+				entry.subtitle,
+				...entry.keywords,
+			]
+				.join(" ")
+				.toLowerCase();
+			return tokens.every((token) => searchable.includes(token));
 		}).map((entry) => ({
 			kind: "page" as const,
 			key: `page:${entry.href}`,
