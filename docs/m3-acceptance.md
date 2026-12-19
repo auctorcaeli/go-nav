@@ -25,9 +25,9 @@
 | 后台在线保存 | 通过 | 配置与水合后前台读取已验证；上传 SVG 可写入并原样读回 |
 | GitHub 仓库公开 | 通过 | `auctorcaeli/go-nav` 为 PUBLIC，`main` 与交付分支已同步 |
 | AGPL-3.0 合规 | 通过 | 根 `LICENSE` 为 AGPL-3.0-only；保留 go-nav、FlareTools、ai-nav-hub 的 MIT 原文；来源与修改日期见 `THIRD_PARTY_NOTICES.md` |
-| Cloudflare AI 爬虫策略核对 | 阻塞 | 当前 API Token 无 Bot Management Read/Write 权限，无法通过 API 读取或修改；需人工核对或补充 Token 权限 |
+| Cloudflare AI 爬虫策略核对 | 通过 | `ai_search`、`ai_user`、`ai_agents` 均为 `disabled`（不拦截）；`ai_training=disallow`；Googlebot/Bingbot 实测 200 |
 
-## 待完成的外部操作
+## 剩余外部操作
 
 ### 1. AdSense
 
@@ -38,15 +38,16 @@
 3. 生成并上线对应的 `ads.txt`；
 4. 在浏览器确认 `adsbygoogle.js` 加载且无控制台错误。
 
-### 2. Cloudflare AI 爬虫策略
+## Cloudflare AI 爬虫策略记录
 
-现有 Token 无 Bot Management Read/Write 权限。请在 Cloudflare 控制台核对：
+2026-12-19 通过 Cloudflare API 回读确认：
 
-- AI Search：允许，不要拦截 Googlebot / Bingbot；
-- AI Agent / User：按项目原定策略允许；
-- AI Training：选择 Disallow，不要选择 Block（避免误伤混合爬虫）。
-
-`robots.txt` 已配置 `Content-Signal: search=yes, ai-train=no, use=reference`，并明确放行 Googlebot 与 Bingbot。
+- AI Search：`disabled`，不拦截搜索爬虫；
+- AI User / AI Agents：`disabled`，不拦截；
+- AI Training：`disallow`，不使用会误伤混合爬虫的 `block`；
+- Crawler Protection 与 Content Bots Protection：保持 `disabled`；
+- `robots.txt` 包含 `Content-Signal: search=yes, ai-train=no, use=reference`，并放行 Googlebot、Bingbot；
+- Googlebot、Bingbot 访问首页、工具箱、AI 导航、IP 检测入口均为 200。
 
 ## 说明
 
