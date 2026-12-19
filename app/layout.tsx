@@ -30,6 +30,9 @@ export function generateMetadata(): Metadata {
 	if (nav.copyright) {
 		other.copyright = nav.copyright;
 	}
+	// Google Search Console 站点验证（HTML 标记方式）
+	other["google-site-verification"] =
+		"GjpND7QcUZWupSZPKvtOGGXg6cBSHRhOS_vNHW5TTgM";
 
 	const siteUrl = getSiteUrl();
 
