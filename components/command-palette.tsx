@@ -47,6 +47,12 @@ const STATIC_ENTRIES: StaticEntry[] = [
 		href: "/ai/",
 		keywords: ["ai", "人工智能", "导航", "场景", "changjing"],
 	},
+	{
+		title: "IP 检测工具",
+		subtitle: "出口 IP、归属、指纹、泄露与风险",
+		href: "/tools/ip/",
+		keywords: ["ip", "ip检测", "指纹", "webrtc", "隐私", "风控"],
+	},
 ];
 
 const MAX_RESULTS = 20;

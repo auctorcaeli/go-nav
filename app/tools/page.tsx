@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { IP_TOOLS } from "@/lib/ip/registry";
 import { getSiteUrl } from "@/lib/site-url";
 import { TOOLS, type ToolMeta } from "@/lib/tools/registry";
 
@@ -87,7 +88,8 @@ export default function ToolsPage() {
 				<h1 className="mt-1 text-3xl font-bold tracking-tight">在线工具箱</h1>
 				<p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-600 dark:text-zinc-400">
 					{available.length} 款工具已可用，全部在浏览器本地运行，不上传你的输入内容。
-					另有 {planned.length} 款在开发中。
+					下方另有 {IP_TOOLS.length} 项 IP 与浏览器检测，联网边界会单独说明。另有{" "}
+					{planned.length} 款在开发中。
 				</p>
 			</section>
 
@@ -103,6 +105,45 @@ export default function ToolsPage() {
 					</div>
 				</section>
 			))}
+
+			<section>
+				<h2 className="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+					IP 与浏览器检测
+				</h2>
+				<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+					<Link
+						href="/tools/ip/"
+						className="block h-full rounded-xl border border-sky-200 bg-sky-50 p-4 transition hover:border-sky-400 hover:shadow-sm dark:border-sky-500/20 dark:bg-sky-500/10"
+					>
+						<div className="flex items-start justify-between gap-2">
+							<h3 className="text-sm font-semibold">IP 检测总览</h3>
+							<span className="rounded-full bg-white/70 px-2 py-0.5 text-[11px] font-medium text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">
+								5 项检测
+							</span>
+						</div>
+						<p className="mt-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-300">
+							出口 IP、归属质量、浏览器指纹、WebRTC 泄露和近似风险线索。
+						</p>
+					</Link>
+					{IP_TOOLS.map((tool) => (
+						<Link
+							key={tool.slug}
+							href={`/tools/ip/${tool.slug}/`}
+							className="block h-full rounded-xl border border-black/10 bg-white p-4 transition hover:border-zinc-300 hover:shadow-sm dark:border-white/10 dark:bg-zinc-900 dark:hover:border-zinc-600"
+						>
+							<div className="flex items-start justify-between gap-2">
+								<h3 className="text-sm font-semibold">{tool.title}</h3>
+								<span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+									可用
+								</span>
+							</div>
+							<p className="mt-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
+								{tool.description}
+							</p>
+						</Link>
+					))}
+				</div>
+			</section>
 
 			<section>
 				<h2 className="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300">开发中</h2>

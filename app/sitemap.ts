@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getNav, getWebsiteData } from "@/lib/config";
+import { IP_TOOLS } from "@/lib/ip/registry";
 import { collectSiteDetailEntries } from "@/lib/site-detail";
 import { getSiteUrl } from "@/lib/site-url";
 import { AVAILABLE_TOOLS } from "@/lib/tools/registry";
@@ -61,6 +62,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
 			lastModified: now,
 			changeFrequency: "monthly",
 			priority: 0.6,
+		});
+	}
+	urls.push({
+		url: `${origin}/tools/ip/`,
+		lastModified: now,
+		changeFrequency: "weekly",
+		priority: 0.8,
+	});
+	for (const tool of IP_TOOLS) {
+		urls.push({
+			url: `${origin}/tools/ip/${tool.slug}/`,
+			lastModified: now,
+			changeFrequency: "monthly",
+			priority: 0.7,
 		});
 	}
 

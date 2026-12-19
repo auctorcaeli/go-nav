@@ -42,7 +42,7 @@ export default function ToolsLayout({ children }: { children: React.ReactNode })
 			<main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
 
 			<footer className="border-t border-black/10 py-5 text-center text-xs text-zinc-500 dark:border-white/10 dark:text-zinc-400">
-				工具均在浏览器本地运行 · 不收集你的输入内容
+				在线工具箱与 IP 检测 · 各工具的本地处理与联网边界以页面说明为准
 			</footer>
 		</div>
 	);
