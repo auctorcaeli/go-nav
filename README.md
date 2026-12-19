@@ -1,14 +1,32 @@
-# Go Nav
+# Go Nav · 导航 + 工具 + AI + IP 检测站
 
-一个配置驱动的个人 / 团队导航站，基于 Next.js 16、React 19、HeroUI v3 和 Tailwind CSS v4 构建。
+基于 Next.js 16、React 19、HeroUI v3 与 Tailwind CSS v4 的一站式导航站：包含网址导航、12 款在线工具、7,600+ AI 工具场景导航、6 页 IP/浏览器隐私检测、Cloudflare D1 点击统计与 KV 持久化后台。
 
-Go Nav 既可以作为带登录后台的 Node.js 应用运行，也可以打包成不依赖 Node.js 的静态网站。推荐使用新的 **HTML 运行时配置模式**：开发者只需构建一次，使用者下载 `web/` 后直接修改 `nav.json`、`website.json`，不必再次安装依赖或执行构建。
+本项目基于 [dengxiwang/go-nav](https://github.com/dengxiwang/go-nav)（MIT）修改，整体以 AGPL-3.0-only 开源。上线站点：[https://8888023.xyz](https://8888023.xyz)，源码：[auctorcaeli/go-nav](https://github.com/auctorcaeli/go-nav)。
 
 <div style="display: flex; width: fit-content; gap: 12px; flex-wrap: wrap;">
-  <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License">
+  <img src="https://img.shields.io/badge/license-AGPL--3.0-blue.svg" alt="License">
   <img src="https://img.shields.io/badge/Next.js-16-black" alt="Next.js">
   <img src="https://img.shields.io/badge/HeroUI-v3-purple" alt="HeroUI">
+  <img src="https://img.shields.io/badge/Cloudflare%20Workers-F38020" alt="Cloudflare Workers">
 </div>
+
+## 本分支新增能力
+
+- `/tools/`：12 款工具（数据转换、编码哈希、颜色、时间戳、JWT、Markdown、文本对比、二维码、凭证生成、网络诊断、文本共享、临时 Mock API）。
+- `/ai/`：7,628 款 AI 工具，12 个场景筛选、搜索、分类与收费方式过滤。
+- `/tools/ip/`：出口 IP 对比、IP 归属与质量、浏览器指纹、WebRTC 泄露、近似风险判断。
+- Cloudflare D1 点击统计、KV 热点缓存、KV 配置与上传持久化、后台 `/admin/stats/` 看板。
+- AdSense 预留：配置 `NEXT_PUBLIC_ADSENSE_CLIENT` 后加载官方脚本，未配置时不注入。
+
+## Cloudflare 部署要点
+
+- Node.js 22、pnpm 12。
+- D1 binding：`GO_NAV_DB`，数据库 `go-nav-stats`，初始化脚本为 `schema.sql`。
+- KV binding：`GO_NAV_KV`，保存后台配置、上传图片与热点缓存。
+- Worker Secret：`SESSION_SECRET`、`ADMIN_USER`、`ADMIN_PASS`；可选 `NEXT_PUBLIC_ADSENSE_CLIENT`、`ABUSEIPDB_API_KEY`、`GREYNOISE_API_KEY`、`IP2LOCATION_API_KEY`。
+- 构建：`NEXT_PUBLIC_SITE_URL=https://8888023.xyz pnpm exec opennextjs-cloudflare build`；部署：`pnpm exec opennextjs-cloudflare deploy`。
+- 第三方来源与修改日期见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
 
 ## 交流与支持
 
@@ -529,7 +547,7 @@ HTML 模式是纯静态网站，浏览器没有服务器文件系统写入权限
 
 ## 开源协议
 
-本项目基于 [MIT License](./LICENSE) 开源。你可以自由使用、修改和商用，但请保留原始项目署名信息。
+本项目以 [AGPL-3.0-only](./LICENSE) 开源。原始 go-nav、FlareTools、ai-nav-hub 的 MIT 许可文本保存在 `LICENSES/`，第三方来源与修改日期见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
 
 ## 捐赠支持
 

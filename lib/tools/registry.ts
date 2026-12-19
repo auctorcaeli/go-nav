@@ -106,7 +106,7 @@ export const TOOLS: ToolMeta[] = [
 		description: "公网 IP / ASN、DNS 查询、HTTP 响应头检查",
 		category: "网络",
 		keywords: ["network", "dns", "ip", "网络", "诊断"],
-		status: "planned",
+		status: "available",
 		local: false,
 	},
 	{
@@ -115,7 +115,7 @@ export const TOOLS: ToolMeta[] = [
 		description: "生成房间号，多端实时共享一段文本",
 		category: "文本",
 		keywords: ["share", "共享", "文本", "协作"],
-		status: "planned",
+		status: "available",
 		local: false,
 	},
 	{
@@ -124,7 +124,7 @@ export const TOOLS: ToolMeta[] = [
 		description: "发布临时 JSON 接口，带过期时间",
 		category: "开发",
 		keywords: ["mock", "api", "json", "接口"],
-		status: "planned",
+		status: "available",
 		local: false,
 	},
 ];

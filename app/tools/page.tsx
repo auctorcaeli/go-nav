@@ -87,9 +87,9 @@ export default function ToolsPage() {
 				</p>
 				<h1 className="mt-1 text-3xl font-bold tracking-tight">在线工具箱</h1>
 				<p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-					{available.length} 款工具已可用，全部在浏览器本地运行，不上传你的输入内容。
+					{available.length} 款工具已可用：本地工具不上传输入内容，云端工具的处理方式按页面说明执行。
 					下方另有 {IP_TOOLS.length} 项 IP 与浏览器检测，联网边界会单独说明。另有{" "}
-					{planned.length} 款在开发中。
+					{planned.length > 0 ? `${planned.length} 款在开发中。` : "后续工具持续补充。"}
 				</p>
 			</section>
 
@@ -145,14 +145,16 @@ export default function ToolsPage() {
 				</div>
 			</section>
 
-			<section>
-				<h2 className="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300">开发中</h2>
-				<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-					{planned.map((tool) => (
-						<ToolCard key={tool.name} tool={tool} />
-					))}
-				</div>
-			</section>
+			{planned.length > 0 ? (
+				<section>
+					<h2 className="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300">开发中</h2>
+					<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+						{planned.map((tool) => (
+							<ToolCard key={tool.name} tool={tool} />
+						))}
+					</div>
+				</section>
+			) : null}
 		</div>
 	);
 }
