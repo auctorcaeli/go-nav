@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getNav, getWebsiteData } from "@/lib/config";
 import { collectSiteDetailEntries } from "@/lib/site-detail";
 import { getSiteUrl } from "@/lib/site-url";
+import { AVAILABLE_TOOLS } from "@/lib/tools/registry";
 
 export const dynamic = "force-static";
 
@@ -39,6 +40,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
 			lastModified: now,
 			changeFrequency: "weekly",
 			priority: 0.7,
+		});
+	}
+
+	urls.push({
+		url: `${origin}/tools/`,
+		lastModified: now,
+		changeFrequency: "weekly",
+		priority: 0.8,
+	});
+	for (const tool of AVAILABLE_TOOLS) {
+		urls.push({
+			url: `${origin}/tools/${tool.name}/`,
+			lastModified: now,
+			changeFrequency: "monthly",
+			priority: 0.6,
 		});
 	}
 
