@@ -2,6 +2,7 @@
 
 import { useMemo, type CSSProperties } from "react";
 import type { NavCategory, LayoutConfig } from "@/types";
+import { AI_CATEGORY_ID } from "@/lib/ai/catalog";
 import { toPx } from "../site-icon";
 import type {
 	AppLayoutViewModel,
@@ -59,6 +60,7 @@ export function useAppLayoutView({
 		const flattened: DisplayCategoryItem[] = [];
 		for (const category of categories) {
 			flattened.push({ category, isChild: false });
+			if (category.id === AI_CATEGORY_ID) continue;
 			if (!category.children?.length) continue;
 
 			for (const child of category.children) {

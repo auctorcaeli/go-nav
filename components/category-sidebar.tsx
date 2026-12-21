@@ -22,6 +22,7 @@ import { usePathname } from "next/navigation";
 import { usePageNavigation } from "@/components/page-navigation";
 import { useAtomValue } from "jotai";
 import type { NavCategory } from "@/types";
+import { AI_CATEGORY_ID } from "@/lib/ai/catalog";
 import { useScrollContainment } from "@/hooks/use-scroll-containment";
 import {
 	activeIdAtom,
@@ -45,6 +46,7 @@ function flattenCategoriesForTree(categories: NavCategory[]): NavCategory[] {
 	const result: NavCategory[] = [];
 	for (const cat of categories) {
 		result.push(cat);
+		if (cat.id === AI_CATEGORY_ID) continue;
 		if (cat.children && cat.children.length > 0) {
 			result.push(...cat.children);
 		}

@@ -25,6 +25,20 @@ export async function writeKvJson(
 	}
 }
 
+export async function writeKvJsonPersistent(
+	key: string,
+	value: unknown,
+): Promise<void> {
+	const kv = getRuntimeKv();
+	if (!kv) return;
+	try {
+		await kv.put(key, JSON.stringify(value));
+	} catch (error) {
+		console.warn(`[kv-cache] 持久写入失败 ${key}: ${(error as Error).message}`);
+		throw error;
+	}
+}
+
 export async function deleteKvKey(key: string): Promise<void> {
 	const kv = getRuntimeKv();
 	if (!kv) return;

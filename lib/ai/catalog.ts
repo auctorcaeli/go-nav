@@ -101,6 +101,8 @@ export const AI_PRICING_OPTIONS = [
 	"付费订阅",
 ] as const;
 
+export const AI_CATEGORY_ID = "krfcj1";
+
 export interface AiTool {
 	id: string;
 	slug: string;
@@ -116,6 +118,14 @@ export interface AiTool {
 	score: number;
 	source_count: number;
 	scenes: AiSceneId[];
+	/** 由后台或默认规则标记的精选工具 */
+	featured?: boolean;
+	/** 仅后台列表使用：是否被隐藏 */
+	hidden?: boolean;
+	/** 仅后台列表使用：是否为后台新增工具 */
+	custom?: boolean;
+	/** 仅后台列表使用：是否覆盖了上游字段 */
+	modified?: boolean;
 }
 
 export interface AiCatalog {
@@ -125,6 +135,7 @@ export interface AiCatalog {
 	upstream: string;
 	license: string;
 	total: number;
+	featuredIds?: string[];
 	categories: string[];
 	sceneCounts: Record<AiSceneId, number>;
 	items: AiTool[];

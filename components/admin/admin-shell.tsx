@@ -68,6 +68,7 @@ import { AdminContent, AdminNavigationProvider, useAdminNavigation } from "./nav
 type RouteKey =
 	| "categories"
 	| "sites"
+	| "ai-tools"
 	| "submissions"
 	| "batch"
 	| "website"
@@ -108,6 +109,12 @@ const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
 				label: "网址管理",
 				icon: <BiGlobe className="size-5" />,
 				desc: "全局搜索与批量编辑网站条目",
+			},
+			{
+				key: "ai-tools",
+				label: "AI 工具管理",
+				icon: <BiStar className="size-5" />,
+				desc: "AI 全库搜索、精选、隐藏与字段覆盖",
 			},
 			{
 				key: "submissions",

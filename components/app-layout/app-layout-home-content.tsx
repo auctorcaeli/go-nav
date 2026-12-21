@@ -1,6 +1,8 @@
 "use client";
 
 import type { AdConfig, LayoutConfig } from "@/types";
+import { AI_CATEGORY_ID } from "@/lib/ai/catalog";
+import { HomeAiHub } from "../ai/home-ai-hub";
 import { AdBanner } from "../ad-banner";
 import { CategorySection } from "../category-section";
 import { Favorites } from "../favorites";
@@ -84,14 +86,22 @@ export function AppLayoutHomeContent({
 			) : null}
 
 			<div style={sectionsStyle}>
-				{displayCategories.map((item) => (
-					<CategorySection
-						key={item.category.id}
-						category={item.category}
-						isChild={item.isChild}
-						view={categorySectionView}
-					/>
-				))}
+				{displayCategories.map((item) =>
+					item.category.id === AI_CATEGORY_ID && !item.isChild ? (
+						<HomeAiHub
+							key={item.category.id}
+							category={item.category}
+							view={categorySectionView}
+						/>
+					) : (
+						<CategorySection
+							key={item.category.id}
+							category={item.category}
+							isChild={item.isChild}
+							view={categorySectionView}
+						/>
+					),
+				)}
 			</div>
 		</>
 	);
