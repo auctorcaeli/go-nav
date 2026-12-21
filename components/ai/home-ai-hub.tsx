@@ -10,7 +10,7 @@ import { AI_SCENES, type AiSceneId } from "@/lib/ai/catalog";
 import { filterAiTools } from "@/lib/ai/filter";
 import { AiSceneChips } from "./ai-scene-chips";
 import { AiLoadingGrid, AiToolCard } from "./ai-tool-card";
-import { useAiCatalog } from "./use-ai-catalog";
+import { useAiHomeCatalog } from "./use-ai-catalog";
 
 export function HomeAiHub({
 	category,
@@ -19,11 +19,11 @@ export function HomeAiHub({
 	category: NavCategory;
 	view: CategorySectionModel;
 }) {
-	const { catalog, loading, error, reload } = useAiCatalog();
 	const [query, setQuery] = useState("");
 	const deferredQuery = useDeferredValue(query.trim());
 	const [sceneId, setSceneId] = useState<AiSceneId | "">("");
 	const hasFilters = Boolean(deferredQuery || sceneId);
+	const { catalog, loading, error, reload } = useAiHomeCatalog(hasFilters);
 	const activeScene = AI_SCENES.find((scene) => scene.id === sceneId);
 
 	const filtered = useMemo(

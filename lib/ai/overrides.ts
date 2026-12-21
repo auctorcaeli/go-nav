@@ -4,6 +4,7 @@ import {
 	type AiSceneId,
 	type AiTool,
 } from "./catalog";
+import DEFAULT_FEATURED_RULES_JSON from "./featured-rules.json";
 
 export const AI_OVERRIDE_KV_KEY = "ai:catalog:overrides:v1";
 
@@ -35,22 +36,10 @@ export const EMPTY_AI_OVERRIDE: AiCatalogOverride = {
 };
 
 const VALID_SCENE_IDS = new Set<string>(AI_SCENES.map((scene) => scene.id));
-const DEFAULT_FEATURED_RULES: Array<{
+const DEFAULT_FEATURED_RULES = DEFAULT_FEATURED_RULES_JSON as Array<{
 	names: string[];
 	domains: string[];
-}> = [
-	{ names: ["DeepSeek"], domains: ["deepseek.com"] },
-	{ names: ["Kimi智能助手", "Kimi"], domains: ["kimi.moonshot.cn", "kimi.com"] },
-	{ names: ["豆包"], domains: ["doubao.com"] },
-	{ names: ["通义千问"], domains: ["tongyi.aliyun.com"] },
-	{ names: ["文心一言"], domains: ["yiyan.baidu.com"] },
-	{ names: ["讯飞星火"], domains: ["xinghuo.xfyun.cn"] },
-	{ names: ["智谱清言"], domains: ["chatglm.cn"] },
-	{ names: ["ChatGPT"], domains: ["chatgpt.com"] },
-	{ names: ["Claude"], domains: ["claude.ai"] },
-	{ names: ["Gemini"], domains: ["gemini.google.com", "deepmind.google"] },
-	{ names: ["Perplexity"], domains: ["perplexity.ai"] },
-];
+}>;
 
 function cleanText(value: unknown, max: number) {
 	return typeof value === "string" ? value.trim().slice(0, max) : undefined;

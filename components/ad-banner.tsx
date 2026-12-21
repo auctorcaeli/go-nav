@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
 	memo,
 	useCallback,
@@ -43,6 +44,8 @@ interface AdCardProps {
 	hasHoverShadow: boolean;
 	isAccessible: boolean;
 	isEager: boolean;
+	isLcpCandidate: boolean;
+	imageSizes: string;
 	originalIndex: number;
 	total: number;
 }
@@ -55,9 +58,15 @@ function AdCard({
 	hasHoverShadow,
 	isAccessible,
 	isEager,
+	isLcpCandidate,
+	imageSizes,
 	originalIndex,
 	total,
 }: AdCardProps) {
+	const imageSrc = ad.image?.trim() || "";
+	const optimizableImage =
+		imageSrc.startsWith("/") && !imageSrc.startsWith("//");
+
 	return (
 		<a
 			href={withAuthorBaiduTracking(ad.url)}
@@ -73,18 +82,33 @@ function AdCard({
 			}`}
 		>
 			<div
-				className={`overflow-hidden ${imageRadiusClass} bg-surface-secondary`}
+				className={`relative overflow-hidden ${imageRadiusClass} bg-surface-secondary`}
 				style={{ aspectRatio }}
 			>
-				{ad.image ? (
-					// eslint-disable-next-line @next/next/no-img-element
-					<img
-						src={ad.image}
-						alt={ad.title}
-						className="h-full w-full object-cover"
-						loading={isEager ? "eager" : "lazy"}
-						decoding="async"
-					/>
+				{imageSrc ? (
+					optimizableImage ? (
+						<Image
+							src={imageSrc}
+							alt={ad.title}
+							fill
+							sizes={imageSizes}
+							quality={75}
+							preload={isLcpCandidate}
+							loading={isEager ? "eager" : "lazy"}
+							fetchPriority={isLcpCandidate ? "high" : "auto"}
+							decoding="async"
+							className="object-cover"
+						/>
+					) : (
+						// eslint-disable-next-line @next/next/no-img-element
+						<img
+							src={imageSrc}
+							alt={ad.title}
+							className="h-full w-full object-cover"
+							loading={isEager ? "eager" : "lazy"}
+							decoding="async"
+						/>
+					)
 				) : (
 					<div className="flex h-full w-full flex-col items-center justify-center bg-linear-to-br from-primary/12 to-primary/4 px-3 text-center">
 						<span className="text-3xl" aria-hidden="true">
@@ -204,6 +228,10 @@ function AdBannerImpl({
 	const initialVisibleStart = 0;
 	const initialVisibleEnd = actualVisibleCount;
 	const gap = placement === "sidebar" ? 8 : configuredGap;
+	const imageSizes =
+		placement === "sidebar"
+			? "224px"
+			: `(max-width: 768px) calc(100vw - 24px), calc((min(100vw, 1400px) - 48px) / ${actualVisibleCount})`;
 	const cardSurfaceClass =
 		cardStyle === "preview"
 			? PREVIEW_CARD_SURFACE_CLASS
@@ -266,6 +294,10 @@ function AdBannerImpl({
 							hasHoverShadow={placement === "sidebar"}
 							isAccessible
 							isEager
+							isLcpCandidate={
+								placement === "home-top" && originalIndex === 0
+							}
+							imageSizes={imageSizes}
 							originalIndex={originalIndex}
 							total={total}
 						/>
@@ -336,6 +368,8 @@ function AdBannerImpl({
 										hasHoverShadow={placement === "sidebar"}
 										isAccessible={isAccessible}
 										isEager={isInitiallyVisible}
+										isLcpCandidate={false}
+										imageSizes={imageSizes}
 										originalIndex={originalIndex}
 										total={total}
 									/>

@@ -1,0 +1,46 @@
+[
+	{
+		"names": ["DeepSeek"],
+		"domains": ["deepseek.com"]
+	},
+	{
+		"names": ["Kimi智能助手", "Kimi"],
+		"domains": ["kimi.moonshot.cn", "kimi.com"]
+	},
+	{
+		"names": ["豆包"],
+		"domains": ["doubao.com"]
+	},
+	{
+		"names": ["通义千问"],
+		"domains": ["tongyi.aliyun.com"]
+	},
+	{
+		"names": ["文心一言"],
+		"domains": ["yiyan.baidu.com"]
+	},
+	{
+		"names": ["讯飞星火"],
+		"domains": ["xinghuo.xfyun.cn"]
+	},
+	{
+		"names": ["智谱清言"],
+		"domains": ["chatglm.cn"]
+	},
+	{
+		"names": ["ChatGPT"],
+		"domains": ["chatgpt.com"]
+	},
+	{
+		"names": ["Claude"],
+		"domains": ["claude.ai"]
+	},
+	{
+		"names": ["Gemini"],
+		"domains": ["gemini.google.com", "deepmind.google"]
+	},
+	{
+		"names": ["Perplexity"],
+		"domains": ["perplexity.ai"]
+	}
+]

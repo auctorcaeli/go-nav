@@ -3,6 +3,7 @@ import "./globals.css";
 import { getNav } from "@/lib/config";
 import { getSiteUrl } from "@/lib/site-url";
 import { AdSenseScript } from "@/components/adsense-script";
+import { MicrosoftClarity } from "@/components/microsoft-clarity";
 import { CommandPalette } from "@/components/command-palette";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AppToastProvider } from "@/components/app-toast-provider";
@@ -118,6 +119,7 @@ export default async function RootLayout({
 										<FocusRingGuard />
 										<PageNavigationProvider>{children}</PageNavigationProvider>
 										<AdSenseScript />
+										<MicrosoftClarity />
 								<CommandPalette />
 								<AppToastProvider />
 								</ThemeProvider>
